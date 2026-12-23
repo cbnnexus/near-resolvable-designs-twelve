@@ -1,0 +1,85 @@
+# Eighteen near-resolvable designs with block size twelve
+
+Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
+
+These finite constructions give near-resolvable 2-(v,12,11) designs for eighteen of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first eleven schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+
+## Reproduction
+
+Run `python -I -S verify.py` with Python 3.10 or later. The script contains all the seeds, expands every round, checks every bye and pair, and counts groups as sorted tuples without identifying groups under relabeling. It uses only the standard library. The generator `cases()` yields triples of the order, an iterable of rounds, and the expected number of distinct blocks used eleven times. Each round is a list of blocks on integer labels from 0 through v−1.
+
+| t | v | Pairs at 11 | Distinct blocks | Total blocks | Method |
+|---:|---:|---:|---:|---:|---|
+|7|85|3,570|595|595|One fixed point|
+|11|133|8,778|1,463|1,463|Cyclic|
+|18|217|23,436|3,906|3,906|Cyclic|
+|88|1057|558,096|93,016|93,016|Cyclic|
+|57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
+|87|1045|545,490|90,915|90,915|Mixed classes on 36 labels, q = 29|
+|267|3205|5,134,410|855,735|855,735|Mixed classes on 36 labels, q = 89|
+|92|1105|609,960|101,660|101,660|85 × 13|
+|144|1729|1,493,856|248,976|248,976|133 × 13|
+|215|2581|3,329,490|554,915|554,915|Truncation, m = 16|
+|228|2737|3,744,216|624,036|624,036|Truncation, m = 17|
+|116|1393|969,528|135,428|161,588|Extension, W = 85, q = 109|
+|128|1537|1,180,416|153,176|196,736|Extension, W = 85, q = 121|
+|164|1969|1,937,496|209,876|322,916|Extension, W = 85, q = 157|
+|284|3409|5,808,936|436,316|968,156|Extension, W = 85, q = 277|
+|192|2305|2,655,360|355,680|442,560|Extension, W = 133, q = 181|
+|204|2449|2,997,576|383,796|499,596|Extension, W = 133, q = 193|
+|240|2881|4,148,640|471,600|691,440|Extension, W = 133, q = 229|
+
+The entries of Table 6 not covered here are t = 12, 21, 22, 32, 42, 60, 68, 72, 90, 95, 120, 132, 136, 143, 153, 205, 270, 522 and 524.
+
+## Four starters
+
+In `CYCLIC` each order v has a multiplier g and rows (L,B). Take the blocks g^i B modulo v for 0 ≤ i < L. The resulting starter covers 1 through v−1 exactly once. The procedure `cyclic` checks the least periods and counts all ordered differences of distinct elements in a block. Every nonzero residue occurs eleven times. Translate by each residue t. The bye is t, and each ordered pair of the prescribed difference translates uniquely to the required pair. To check simplicity it suffices to subtract each point in turn from its own block. All v−1 resulting blocks through zero differ, so no two developed occurrences coincide.
+
+For 85 use the group of order 84 with coordinates modulo 2, 2, 3, 7 in lexicographic order, plus point 84 at infinity. The map (a,b,c,d) ↦ (b,a+b,c,2d) fixes infinity. In `base` take one fixed block consisting of 84, 7, 14 and the nine listed entries. Take all three images of each moving seed, including itself. These seven blocks omit only zero. The finite ordered differences occur ten times for the eleven nonzero elements with last coordinate zero and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the fixed block give every finite point eleven meetings with infinity. For the round missing infinity partition by last coordinate, adding exactly the missing occurrence for each pair with equal last coordinate.
+
+## Mixed classes on thirty-six labels
+
+For 685, 1045 and 3205 the schedule comes from a frame with q = 19, 29 or 89 holes of size 36. Abel's Section 3 defines a base factorisation as a set of parallel classes whose blocks have size 12 or 6, with every point in eleven sixes and every pair counted eleven times when a shared twelve counts once and a shared six twice. Theorem 3.6 is stated for uniform ones, in which each class has a single block size. The one used here is not uniform, so the lift is given directly.
+
+Label (i,x) by 12i+x, with i modulo 3 and x modulo 11 or a star, encoded as 11. Three classes each consist of the three layers i. One further class is given by the rows of `MIXED`: row i, column x holds the block number of (i,x). Blocks 0 and 2 are twelves and blocks 1 and 3 are sixes. The stars of layers 1 and 2 go in block 0 and the star of layer 0 in block 1. Take the 33 translates of this class under shifts of i and of x, the stars being fixed by shifts of x. The procedure `mixed36` checks that these 36 classes are partitions and that all 630 weighted pair counts, and the number of sixes through each label, equal eleven.
+
+The points of the frame are (a,y) with a one of the 36 labels and y in the field of order q. The hole of a point is y. Each class gives one partial class missing the hole zero. A twelve, with its labels in the listed order, gets the coefficients 1 through 12, and for each nonzero t the block of all (a, c_a t). A six gets the coefficients 1 through 6, and for t from 1 to (q−1)/2 the block of all (a, c_a t) and (a, −c_a t). Each label meets every nonzero y once, so the partial class partitions the other holes. A block meets each hole at most once, since its coefficients, with their negatives in a six, are distinct modulo q. Translate by every centre y.
+
+Two points with different labels in different holes lie together once for each shared twelve, by solving for t and the centre. For each shared six the four sign choices each give one solution, and negating both signs and t gives the same block, so they lie together twice. Two points with the same label lie together once for each six through that label, with centre their midpoint. All counts are therefore eleven. `mixed36` also counts these differences exactly for each q.
+
+In the three layer classes the first coefficient is exchanged with the one at position 0, 1 or 2 respectively, so that the three copies give different blocks. Adjoin one extra point. On each hole with the extra point place the design of order 37 formed by the three cosets of the subgroup of order twelve, translated additively. Add its round missing label j to partial class j at that centre, and unite the rounds missing the extra point into the last round. The full enumeration confirms that no block repeats.
+
+## Product with thirteen
+
+For each base round missing x and each slope s modulo 13, include the fibre over x except (x,s). For each block with entries b_i indexed from zero take the thirteen blocks of points (b_i,si+c) as c varies. These partition the other fibres. Any two points over distinct base points meet once per common base block by interpolation. A pair in one fibre appears in eleven complements. This uses the first part of Abel Lemma 2.7, then Lemma 2.3 with e = 0.
+
+## Two truncated transversal designs
+
+A frame here has twelve partial classes per hole of size twelve. Each class partitions the complement of that hole. Pairs across holes occur eleven times, and no block meets a hole twice.
+
+* For fourteen holes use the nonzero points of the affine plane of order thirteen, grouped by direction from zero. For each point p, take every line through p avoiding zero and delete p. The resulting class misses exactly its direction. Two points in different directions determine one line, on which there are eleven other choices of p.
+* For q = 13 or 17 use points (y,x) in q holes indexed by y in the field, with twelve labels x. For a centre y form eleven classes from the eleven complementary splits of the labels in `frame`. Each split uses the five translated nonzero quadratic residues modulo eleven together with the last label, and their complement. Every pair shares a side five times, verifiable by enumeration. In each side list the labels in order, indexed j = 1 through 6. Form blocks using both offsets ±jt from y for each j, with t running over one representative per pair ±t of nonzero scalars. A twelfth class uses all twelve labels with distinct coefficients 1,−1,…,6,−6 multiplied by every nonzero t. These classes cover exactly the other holes once each. Across centres, two points in different holes with different labels occur twice per shared side by the four sign choices modulo simultaneous negation, then once in the last class. For equal labels they occur once per split, with centre their midpoint. This implements Abel Theorem 3.6.
+
+In a field of order m = 16 or 17 use thirteen columns with distinct indices i. For every s,t take the points si+t in those columns and append s in a fourteenth column when its integer label is below seven. The field of order sixteen uses binary coefficients modulo X⁴+X+1. Each pair from different columns lies on exactly one such line. Replace each point by twelve copies and use the corresponding frame on each line (Abel Lemma 2.4). For each copy collect the partial classes indexed by it from all incident lines. Together they partition the other inflated columns, because each point outside its column lies on just one line with its original point.
+
+Adjoin one shared infinity. Fill each column plus infinity with a design of order 193 or 205 for the long columns, and 85 for the short column. Append the filling round missing each copy to its partial class. Combine the filling rounds missing infinity into the final round. This covers all remaining pairs, including pairs with infinity. For 205 fill the seventeen-hole frame by the same rule using all twelve-subsets of thirteen points. For 193 use the field starter below.
+
+## Field extension
+
+Use [Yin and Miao, Construction 4.1](https://combinatorialpress.com/article/ars/Volume%20035/volume-35-paper-30.pdf) as in Abel Theorem 2.15. In the field of order q partition the nonzero elements into cosets of the subgroup of order twelve. Their ordered differences cover every nonzero value eleven times, since for each subgroup element r other than one, y ↦ (r−1)y is a bijection on nonzero elements. For 121 the field uses X²+1 over the field of eleven elements. Take the first (W−1)/12 cosets P by least unused representative and call the remaining cosets Q. Let T be zero together with the union of P.
+
+Use twelve rows of q field points and W additional points f_g indexed by T. For distinct nonzero coefficients a_j, let A(g,t) contain (j,g+a_j t) in every row. For each field element t and each row i form a round as follows.
+
+1. For all g in T replace row i in A(g,t) by f_g.
+2. In row i include P shifted by a_i t.
+3. If i is nonzero include all A(g,t) for g outside T. If i is zero include Q in every row j shifted by a_j t.
+
+Only (i,a_i t) is absent. For each g in T take a further round with A(g,t) for all t and the small design's round missing f_g. This partitions all other points since each a_j is nonzero.
+
+Same-row pairs are covered by the cosets. Cross-row pairs determine one transversal. For g outside T it occurs eleven times. For g in T the pair survives ten replacements and appears once more in the additional round. Each f_g meets a specified field point for one value of t and eleven replacements. The small design handles all pairs of additional points. Thus all pair counts are eleven. The full enumeration checks that exactly q(q−W) different blocks occur eleven times and all others once.
+
+## Scope
+
+These are finite existence certificates for ordinary near-resolvable designs. Seven of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other nineteen entries of Table 6.
+
+**Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.
