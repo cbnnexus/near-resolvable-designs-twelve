@@ -1,8 +1,8 @@
-# Twenty-four near-resolvable designs with block size twelve
+# Twenty-six near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-four of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first sixteen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-six of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first seventeen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
 
 ## Reproduction
 
@@ -14,6 +14,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |12|145|10,440|1,740|1,740|One fixed point|
 |11|133|8,778|1,463|1,463|Cyclic|
 |18|217|23,436|3,906|3,906|Cyclic|
+|42|505|127,260|21,210|21,210|Cyclic|
 |68|817|333,336|55,556|55,556|Cyclic|
 |88|1057|558,096|93,016|93,016|Cyclic|
 |57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
@@ -34,12 +35,13 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |204|2449|2,997,576|383,796|499,596|Extension, W = 133, q = 193|
 |240|2881|4,148,640|471,600|691,440|Extension, W = 133, q = 229|
 |205|2461|3,027,030|411,865|504,505|Extension, W = 145, q = 193|
+|522|6265|19,621,980|2,560,410|3,270,330|Extension over the integers modulo 493, W = 349|
 
-The entries of Table 6 not covered here are t = 21, 22, 32, 42, 60, 72, 90, 120, 132, 136, 143, 153 and 522.
+The entries of Table 6 not covered here are t = 21, 22, 32, 60, 72, 90, 120, 132, 136, 143 and 153.
 
-## Six starters
+## Eight starters
 
-In `CYCLIC` each order v has a multiplier g and rows (L,B). Take the blocks g^i B modulo v for 0 ≤ i < L. The resulting starter covers 1 through v−1 exactly once. The procedure `cyclic` checks the least periods and counts all ordered differences of distinct elements in a block. Every nonzero residue occurs eleven times. Translate by each residue t. The bye is t, and each ordered pair of the prescribed difference translates uniquely to the required pair. To check simplicity it suffices to subtract each point in turn from its own block. All v−1 resulting blocks through zero differ, so no two developed occurrences coincide.
+`CYCLIC` holds six cyclic starters, for v = 133, 217, 493, 505, 817 and 1057. The order 493 = 12 · 41 + 1 is not an entry of Table 6; its design is the ingredient of the last row of the table. In `CYCLIC` each order v has a multiplier g and rows (L,B). Take the blocks g^i B modulo v for 0 ≤ i < L. The resulting starter covers 1 through v−1 exactly once. The procedure `cyclic` checks the least periods and counts all ordered differences of distinct elements in a block. Every nonzero residue occurs eleven times. Translate by each residue t. The bye is t, and each ordered pair of the prescribed difference translates uniquely to the required pair. To check simplicity it suffices to subtract each point in turn from its own block. All v−1 resulting blocks through zero differ, so no two developed occurrences coincide.
 
 For 85 use the group of order 84 with coordinates modulo 2, 2, 3, 7 in lexicographic order, plus point 84 at infinity. The map (a,b,c,d) ↦ (b,a+b,c,2d) fixes infinity. In `base` take one fixed block consisting of 84, 7, 14 and the nine listed entries. Take all three images of each moving seed, including itself. These seven blocks omit only zero. The finite ordered differences occur ten times for the eleven nonzero elements with last coordinate zero and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the fixed block give every finite point eleven meetings with infinity. For the round missing infinity partition by last coordinate, adding exactly the missing occurrence for each pair with equal last coordinate.
 
@@ -96,8 +98,10 @@ Only (i,a_i t) is absent. For each g in T take a further round with A(g,t) for a
 
 Same-row pairs are covered by the cosets. Cross-row pairs determine one transversal. For g outside T it occurs eleven times. For g in T the pair survives ten replacements and appears once more in the additional round. Each f_g meets a specified field point for one value of t and eleven replacements. The small design handles all pairs of additional points. Thus all pair counts are eleven. The full enumeration checks that exactly q(q−W) different blocks occur eleven times and all others once.
 
+For 6265 = 12 · 493 + 349 the same construction runs over the integers modulo 493 = 17 · 29, which is not a field. The argument above uses the field in two places only. The coefficients a_j = j + 1 must be invertible, so that A(g,t) meets every point of a row once as t varies, and their differences must be invertible, so that two points in different rows lie on exactly one A(g,t). Both hold modulo 493, since no prime below 13 divides it. In place of the cosets take the 41 blocks of the cyclic starter on 493 points in `CYCLIC`, in the listed order: they partition the nonzero residues and their ordered differences cover every nonzero residue eleven times, which is what the same-row pairs need. P is the first 29 blocks and Q the other twelve. The small design on W = 349 points is the coset design of the field of order 349. The procedure `ring493` checks both ingredients in full before use, and the enumeration of the 6265 rounds finds 493 · 144 = 70,992 blocks eleven times each and all others once.
+
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Eight of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other thirteen entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other eleven entries of Table 6.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.

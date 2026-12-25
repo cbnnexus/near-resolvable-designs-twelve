@@ -1,4 +1,4 @@
-"""Reconstruct and check twenty-four near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check twenty-six near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -275,10 +275,16 @@ def trunc(m,B,w=7):
             rows[p].extend([[label[x] for x in b] for b in rd])
     return rows
 
-def extend(q,B):
+def extend(q,B,D=None):
     # Yin and Miao: T has one point per symbol of the small NRB.
+    # D is a starter of an NRB on q points: the cosets of the twelfth roots in
+    # the field of order q, or a given starter over the integers modulo q when
+    # 2, ..., 11 are invertible there.
     add,mul=field(q)
-    D = cyclo(q)
+    if D is None:
+        D = cyclo(q)
+    else:
+        need(q not in (16,27,49,121) and all(q%p for p in (2,3,5,7,11)),'ring')
     w = len(B)
     cut = (w-1)//12
     T = [0]+sum(D[:cut],[])
@@ -309,6 +315,21 @@ CYCLIC = {133: (46,
  217: (9,
        [(3, [31, 93, 45, 38, 143, 87, 59, 15, 85, 120, 29, 92]),
         (15, [161, 52, 24, 126, 118, 16, 193, 123, 148, 32, 83, 138])]),
+ 493: (162,
+       [(1, [30, 86, 104, 128, 136, 153, 331, 340, 357, 378, 423, 492]),
+        (2, [34, 174, 203, 204, 270, 281, 289, 290, 319, 444, 459, 484]),
+        (2, [50, 51, 68, 137, 221, 238, 255, 272, 327, 425, 442, 472]),
+        (4, [20, 52, 78, 89, 132, 194, 234, 252, 402, 431, 458, 480]),
+        (8, [13, 112, 178, 226, 258, 259, 300, 371, 383, 389, 422, 456]),
+        (8, [14, 108, 207, 321, 341, 346, 351, 400, 403, 416, 418, 430]),
+        (8, [67, 113, 129, 138, 219, 261, 264, 277, 280, 436, 437, 478]),
+        (8, [56, 99, 106, 200, 220, 243, 339, 353, 376, 420, 451, 452])]),
+ 505: (32,
+       [(2, [64, 81, 114, 124, 202, 221, 284, 303, 381, 391, 424, 441]),
+        (10, [7, 24, 116, 142, 151, 204, 301, 354, 363, 389, 481, 498]),
+        (10, [65, 77, 102, 128, 178, 200, 305, 327, 377, 403, 428, 440]),
+        (10, [39, 40, 52, 104, 138, 249, 256, 367, 401, 453, 465, 466]),
+        (10, [5, 35, 48, 103, 171, 216, 289, 334, 402, 457, 470, 500])]),
  817: (724,
        [(3, [57, 109, 133, 195, 247, 304, 453, 496, 570, 625, 627, 668]),
         (1, [19, 38, 114, 228, 380, 399, 475, 551, 608, 646, 684, 760]),
@@ -325,7 +346,7 @@ CYCLIC = {133: (46,
          (15, [109, 139, 193, 212, 246, 314, 343, 358, 369, 537, 714, 996]),
          (10, [111, 135, 223, 341, 451, 493, 670, 981, 985, 993, 998, 1018])])}
 
-def cyclic(v):
+def cyclic_starter(v):
     g,rows=CYCLIC[v]
     start=[]
     for length,b in rows:
@@ -337,8 +358,24 @@ def cyclic(v):
     need(d=={x:11 for x in range(1,v)},'cyclic differences')
     norm={tuple(sorted((x-y)%v for x in b)) for b in start for y in b}
     need(len(norm)==v-1,'translation collision')
+    return start
+
+def cyclic(v):
+    start=cyclic_starter(v)
     for t in range(v):
         yield [[(x+t)%v for x in b] for b in start]
+
+def ring493():
+    # 493 = 17 x 29 is not a prime power, but 2, ..., 11 are invertible modulo
+    # 493, which is all the extension needs. The cyclic design on 493 points
+    # takes the place of the field cosets; the small design is the one on the
+    # field of order 349. Both are checked here before they are used.
+    start=cyclic_starter(493)
+    need(scan(493,cyclic(493),True)=={1:20213},'ingredient 493')
+    small=[[[(x+y)%349 for x in b] for b in cyclo(349)] for y in range(349)]
+    need(scan(349,small,True)=={1:10121},'ingredient 349')
+    print('ingredients: cyclic 493 and field 349, both simple, pairs x11')
+    return extend(493,small,start)
 
 MIXED = ('00032032221','02321203102','02212332001')
 
@@ -494,6 +531,7 @@ def cases():
     yield 145,d,0
     yield 133,c,0
     yield 217,cyclic(217),0
+    yield 505,cyclic(505),0
     yield 817,cyclic(817),0
     yield 1057,cyclic(1057),0
     for q in 19,29,89:
@@ -507,12 +545,13 @@ def cases():
     for small,qs in [(b,(109,121,157,277)),(c,(181,193,229)),(d,(193,))]:
         for q in qs:
             yield 12*q+len(small),extend(q,small),q*(q-len(small))
+    yield 12*493+349,ring493(),493*(493-349)
 
 if __name__=='__main__':
     done=set()
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==24,'case count')
+    need(len(done)==26,'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))
