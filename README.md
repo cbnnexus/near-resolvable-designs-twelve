@@ -1,8 +1,8 @@
-# Eighteen near-resolvable designs with block size twelve
+# Twenty-one near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for eighteen of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first eleven schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-one of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first fourteen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
 
 ## Reproduction
 
@@ -17,6 +17,9 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
 |87|1045|545,490|90,915|90,915|Mixed classes on 36 labels, q = 29|
 |267|3205|5,134,410|855,735|855,735|Mixed classes on 36 labels, q = 89|
+|95|1141|650,370|108,395|108,395|Half-orbit frame 60^19, fill GF(61)|
+|270|3241|5,250,420|875,070|875,070|Half-orbit frame 120^27, fill GF(121)|
+|524|6289|19,772,616|3,295,436|3,295,436|Half-orbit frame 48^131, fill GF(49)|
 |92|1105|609,960|101,660|101,660|85 × 13|
 |144|1729|1,493,856|248,976|248,976|133 × 13|
 |215|2581|3,329,490|554,915|554,915|Truncation, m = 16|
@@ -29,7 +32,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |204|2449|2,997,576|383,796|499,596|Extension, W = 133, q = 193|
 |240|2881|4,148,640|471,600|691,440|Extension, W = 133, q = 229|
 
-The entries of Table 6 not covered here are t = 12, 21, 22, 32, 42, 60, 68, 72, 90, 95, 120, 132, 136, 143, 153, 205, 270, 522 and 524.
+The entries of Table 6 not covered here are t = 12, 21, 22, 32, 42, 60, 68, 72, 90, 120, 132, 136, 143, 153, 205 and 522.
 
 ## Four starters
 
@@ -48,6 +51,16 @@ The points of the frame are (a,y) with a one of the 36 labels and y in the field
 Two points with different labels in different holes lie together once for each shared twelve, by solving for t and the centre. For each shared six the four sign choices each give one solution, and negating both signs and t gives the same block, so they lie together twice. Two points with the same label lie together once for each six through that label, with centre their midpoint. All counts are therefore eleven. `mixed36` also counts these differences exactly for each q.
 
 In the three layer classes the first coefficient is exchanged with the one at position 0, 1 or 2 respectively, so that the three copies give different blocks. Adjoin one extra point. On each hole with the extra point place the design of order 37 formed by the three cosets of the subgroup of order twelve, translated additively. Add its round missing label j to partial class j at that centre, and unite the rounds missing the extra point into the last round. The full enumeration confirms that no block repeats.
+
+## Half-orbit frames
+
+For 1141, 3241 and 6289 the schedule comes from a (12, 11)-frame of type h^q on G = H × F, where H is an abelian group of order h and F is a finite field of order q ≡ 3 (mod 4), with holes H × {y} for y in F. Points are numbered a·q + y, with a in lexicographic mixed-radix order on H:
+
+* **v = 1141 (t = 95, frame 60^19):** H = Z_2 × Z_2 × Z_3 × Z_5, F = GF(19), β(x_1, x_2, w_3, w_5) = (x_2, x_1, −w_3, w_5), six half sets and two full blocks; filled with the GF(61) design.
+* **v = 3241 (t = 270, frame 120^27):** H = Z_8 × Z_3 × Z_5, F = GF(27) = F_3[x]/(x^3 + 2x + 1) with c_0 + c_1 x + c_2 x^2 numbered c_0 + 3c_1 + 9c_2, β(a_8, a_3, a_5) = (3a_8, a_3, a_5), four half sets and eight full blocks; filled with the GF(121) design (F_11[i]/(i^2 + 1)).
+* **v = 6289 (t = 524, frame 48^131):** H = Z_4 × Z_4 × Z_3, F = GF(131), β(x_1, x_2, w) = (−x_2, −x_1, w), four half sets and two full blocks; filled with the GF(49) design (F_7[i]/(i^2 + 1)).
+
+In each case β is an order-2 automorphism of H, z is a primitive element of F, ψ(a, y) = (β(a), z·y) has order q − 1, and τ = ψ^((q−1)/2) acts as (a, y) ↦ (β(a), −y). Each half set P of 6 points yields the τ-invariant block P ∪ τ(P) and its (q − 1)/2 images under ψ; each full block of 12 points yields its q − 1 images under ψ. Together they form a partial class C_0 of h(q − 1)/12 blocks. The procedure `half_orbit_frame` verifies that C_0 partitions G \ (H × {0}) and that its ordered differences cover every (d, δ) with δ ≠ 0 exactly eleven times and none with δ = 0. Its hq translates C_0 + g therefore form a (12, 11)-frame of type h^q. Adjoin one extra point ∞ = hq and fill each hole H × {y} ∪ {∞} with the additive coset design on GF(h + 1), combining the rounds missing ∞ into the last round. Full enumeration confirms all pair counts equal eleven and all blocks are distinct.
 
 ## Product with thirteen
 
@@ -80,6 +93,6 @@ Same-row pairs are covered by the cosets. Cross-row pairs determine one transver
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Seven of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other nineteen entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Seven of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other sixteen entries of Table 6.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.

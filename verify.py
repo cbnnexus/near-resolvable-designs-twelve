@@ -1,4 +1,4 @@
-"""Reconstruct and check eighteen near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check twenty-one near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -154,6 +154,27 @@ def field(q):
             a,b = divmod(x,11)
             c,d = divmod(y,11)
             return (b*d-a*c)%11+11*((a*d+b*c)%11)
+    elif q == 49:
+        def add(x,y):
+            return (x+y)%7+7*((x//7+y//7)%7)
+        def mul(x,y):
+            a,b = divmod(x,7)
+            c,d = divmod(y,7)
+            return (b*d-a*c)%7+7*((a*d+b*c)%7)
+    elif q == 27:
+        # F_3[x] / (x^3 + 2x + 1), c0 + 3*c1 + 9*c2, x^3 = 2 + x, x^4 = 2x + x^2
+        def add(x,y):
+            return ((x%3+y%3)%3 + 3*(((x//3)%3+(y//3)%3)%3)
+                    + 9*((x//9+y//9)%3))
+        def mul(x,y):
+            a0,a1,a2 = x%3,(x//3)%3,x//9
+            b0,b1,b2 = y%3,(y//3)%3,y//9
+            p0 = a0*b0
+            p1 = a0*b1 + a1*b0
+            p2 = a0*b2 + a1*b1 + a2*b0
+            p3 = a1*b2 + a2*b1
+            p4 = a2*b2
+            return (p0+2*p3)%3 + 3*((p1+p3+2*p4)%3) + 9*((p2+p4)%3)
     elif q==16:
         def add(x,y):
             return x^y
@@ -330,6 +351,97 @@ def mixed36(q):
         last.extend([[local[(x+36)%37] for x in b] for b in fill])
     yield last
 
+HALF_ORBIT = {
+    1141: ((2,2,3,5), 19, 2,
+           lambda c: (c[1], c[0], (-c[2])%3, c[3]),
+           [[153,996,90,124,335,34], [378,1,294,976,502,166],
+            [539,112,139,1016,288,562], [453,559,485,984,952,71],
+            [369,135,529,317,347,900], [486,431,935,183,877,416]],
+           [[1125,1119,848,1135,866,500,324,450,599,274,919,1004],
+            [961,344,772,812,776,780,53,195,712,464,120,550]]),
+    3241: ((8,3,5), 27, 3,
+           lambda c: ((3*c[0])%8, c[1], c[2]),
+           [[2202,860,489,1193,903,1061], [1687,614,2277,563,736,1032],
+            [2297,721,336,499,690,764], [2105,2372,1666,2329,2235,411]],
+           [[2251,1794,1825,3038,910,2832,711,1884,2348,2452,1282,1733],
+            [1951,1283,1994,589,75,2935,1838,221,2681,1448,983,381],
+            [1896,1264,166,3022,3093,1012,2801,2170,1114,932,1610,28],
+            [2906,1474,846,2486,2989,2504,2968,2707,136,685,1921,1482],
+            [770,3123,1761,1325,119,3070,90,196,2454,2838,2654,2548],
+            [293,1447,2884,2766,3220,537,2617,1548,2704,1162,2881,426],
+            [584,2004,952,354,1629,1716,2411,596,3197,1260,1121,949],
+            [7,1354,2777,2142,2049,2635,2132,3203,3173,801,246,317]]),
+    6289: ((4,4,3), 131, 2,
+           lambda c: ((-c[1])%4, (-c[0])%4, c[2]),
+           [[445,1275,3577,3882,2326,788], [2381,2055,2549,2039,2948,3100],
+            [2114,1483,3776,1095,4321,2788], [5235,2664,998,2713,59,4158]],
+           [[2407,5820,4481,3638,3234,2331,496,4939,3456,722,3328,1334],
+            [184,4048,5408,1454,313,3738,5251,1614,768,1825,6156,4909]]),
+}
+
+def half_orbit_frame(v):
+    dims, q, z, beta_fn, half_sets, full_blocks = HALF_ORBIT[v]
+    H = list(product(*(range(d) for d in dims)))
+    h = len(H)
+    need(h * q + 1 == v, 'order')
+    id_of = {c: i for i, c in enumerate(H)}
+    add_h = [[id_of[tuple((a+b)%d for a,b,d in zip(H[i],H[j],dims))] for j in range(h)] for i in range(h)]
+    sub_h = [[id_of[tuple((a-b)%d for a,b,d in zip(H[i],H[j],dims))] for j in range(h)] for i in range(h)]
+    beta = [id_of[beta_fn(c)] for c in H]
+    need(all(beta[beta[i]] == i for i in range(h)), 'beta involution')
+    add_f, mul_f = field(q)
+    neg_f = [next(w for w in range(q) if add_f(y, w) == 0) for y in range(q)]
+    sub_f = [[add_f(y1, neg_f[y2]) for y2 in range(q)] for y1 in range(q)]
+    pows = [1]
+    for _ in range(q - 2):
+        pows.append(mul_f(pows[-1], z))
+    need(len(set(pows)) == q - 1 and mul_f(pows[-1], z) == 1, 'primitive')
+    half_ord = (q - 1) // 2
+    need(half_ord % 2 == 1 and pows[half_ord] == neg_f[1], 'half order')
+    def psi(p):
+        a, y = divmod(p, q)
+        return beta[a] * q + mul_f(z, y)
+    def tau(p):
+        a, y = divmod(p, q)
+        return beta[a] * q + neg_f[y]
+    c0 = []
+    for hs in half_sets:
+        blk = list(hs) + [tau(p) for p in hs]
+        need(len(set(blk)) == 12, 'half block')
+        cur = blk
+        for _ in range(half_ord):
+            c0.append(cur)
+            cur = [psi(p) for p in cur]
+        need(set(cur) == set(blk), 'half period')
+    for fb in full_blocks:
+        cur = list(fb)
+        for _ in range(q - 1):
+            c0.append(cur)
+            cur = [psi(p) for p in cur]
+        need(set(cur) == set(fb), 'full period')
+    need(sorted(sum(c0, [])) == [a*q+y for a in range(h) for y in range(1, q)], 'frame partition')
+    diff = Counter()
+    for blk in c0:
+        for p1, p2 in permutations(blk, 2):
+            a1, y1 = divmod(p1, q)
+            a2, y2 = divmod(p2, q)
+            diff[sub_h[a1][a2], sub_f[y1][y2]] += 1
+    need(len(diff) == h * (q - 1) and all(k[1] and n == 11 for k, n in diff.items()), 'frame differences')
+    c0_dec = [[divmod(p, q) for p in blk] for blk in c0]
+    add_fill, _ = field(h + 1)
+    fill = cyclo(h + 1)
+    inf = h * q
+    last = []
+    for y in range(q):
+        local = [inf] + [a*q + y for a in range(h)]
+        fill_y = [[[local[add_fill(x, e)] for x in b] for b in fill] for e in range(h + 1)]
+        last.extend(fill_y[0])
+        for a in range(h):
+            ash = [add_h[u][a] * q for u in range(h)]
+            ysh = [add_f(u, y) for u in range(q)]
+            yield [[ash[u] + ysh[w] for u, w in blk] for blk in c0_dec] + fill_y[a + 1]
+    yield last
+
 def cases():
     b=base()
     controls(b)
@@ -340,6 +452,8 @@ def cases():
     yield 1057,cyclic(1057),0
     for q in 19,29,89:
         yield 36*q+1,mixed36(q),0
+    for v in 1141,3241,6289:
+        yield v,half_orbit_frame(v),0
     for small in b,c:
         yield 13*len(small),product13(small),0
     for m in 16,17:
@@ -353,6 +467,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==18,'case count')
+    need(len(done)==21,'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))
