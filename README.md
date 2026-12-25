@@ -1,8 +1,8 @@
-# Twenty-one near-resolvable designs with block size twelve
+# Twenty-four near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-one of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first fourteen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-four of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first sixteen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
 
 ## Reproduction
 
@@ -11,8 +11,10 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 | t | v | Pairs at 11 | Distinct blocks | Total blocks | Method |
 |---:|---:|---:|---:|---:|---|
 |7|85|3,570|595|595|One fixed point|
+|12|145|10,440|1,740|1,740|One fixed point|
 |11|133|8,778|1,463|1,463|Cyclic|
 |18|217|23,436|3,906|3,906|Cyclic|
+|68|817|333,336|55,556|55,556|Cyclic|
 |88|1057|558,096|93,016|93,016|Cyclic|
 |57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
 |87|1045|545,490|90,915|90,915|Mixed classes on 36 labels, q = 29|
@@ -31,14 +33,17 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |192|2305|2,655,360|355,680|442,560|Extension, W = 133, q = 181|
 |204|2449|2,997,576|383,796|499,596|Extension, W = 133, q = 193|
 |240|2881|4,148,640|471,600|691,440|Extension, W = 133, q = 229|
+|205|2461|3,027,030|411,865|504,505|Extension, W = 145, q = 193|
 
-The entries of Table 6 not covered here are t = 12, 21, 22, 32, 42, 60, 68, 72, 90, 120, 132, 136, 143, 153, 205 and 522.
+The entries of Table 6 not covered here are t = 21, 22, 32, 42, 60, 72, 90, 120, 132, 136, 143, 153 and 522.
 
-## Four starters
+## Six starters
 
 In `CYCLIC` each order v has a multiplier g and rows (L,B). Take the blocks g^i B modulo v for 0 ≤ i < L. The resulting starter covers 1 through v−1 exactly once. The procedure `cyclic` checks the least periods and counts all ordered differences of distinct elements in a block. Every nonzero residue occurs eleven times. Translate by each residue t. The bye is t, and each ordered pair of the prescribed difference translates uniquely to the required pair. To check simplicity it suffices to subtract each point in turn from its own block. All v−1 resulting blocks through zero differ, so no two developed occurrences coincide.
 
 For 85 use the group of order 84 with coordinates modulo 2, 2, 3, 7 in lexicographic order, plus point 84 at infinity. The map (a,b,c,d) ↦ (b,a+b,c,2d) fixes infinity. In `base` take one fixed block consisting of 84, 7, 14 and the nine listed entries. Take all three images of each moving seed, including itself. These seven blocks omit only zero. The finite ordered differences occur ten times for the eleven nonzero elements with last coordinate zero and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the fixed block give every finite point eleven meetings with infinity. For the round missing infinity partition by last coordinate, adding exactly the missing occurrence for each pair with equal last coordinate.
+
+For 145 use the group of order 144 with coordinates modulo 4, 4, 3, 3 in lexicographic order, plus point 144 at infinity. The map (a,b,c,d) ↦ (−b,a−b,c,d+c) has order three and fixes infinity and the points 0, 1 and 2. In `base145` take one fixed block consisting of 144, 1, 2 and the nine listed entries, the two further fixed blocks, and all three images of each of the three moving seeds, including itself. These twelve blocks omit only zero. Let U be the subgroup of order twelve whose first two coordinates are even and whose third is zero. The finite ordered differences occur ten times for the eleven nonzero elements of U and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the first block give every finite point eleven meetings with infinity. The round missing infinity consists of the twelve cosets of U, adding exactly the missing occurrence for each pair whose difference lies in U.
 
 ## Mixed classes on thirty-six labels
 
@@ -93,6 +98,6 @@ Same-row pairs are covered by the cosets. Cross-row pairs determine one transver
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Seven of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other sixteen entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Eight of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other thirteen entries of Table 6.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.

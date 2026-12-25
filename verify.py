@@ -1,4 +1,4 @@
-"""Reconstruct and check twenty-one near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check twenty-four near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -72,6 +72,41 @@ def base():
     print('starter: 11 differences x10, 72 x11, infinity degree 11')
     rows = [[[op(i,j) for i in b] for b in seed] for j in range(84)]
     rows.append([list(range(a,84,7)) for a in range(7)])
+    return rows
+
+def base145():
+    data = {'fix_inf_elems': [96, 80, 25, 20, 92, 74, 103, 68, 57], 'fixed_blocks': [[78, 26, 97, 12, 139, 41, 106, 69, 62, 6, 8, 7], [107, 70, 60, 24, 98, 79, 86, 120, 130, 27, 45, 108]], 'moving_blocks': [[77, 132, 10, 52, 73, 88, 141, 46, 75, 122, 115, 81], [13, 23, 42, 49, 48, 63, 125, 47, 111, 72, 36, 100], [59, 66, 138, 43, 83, 84, 105, 4, 137, 127, 51, 101]]}
+    dims = (4,4,3,3)
+    G = list(product(*map(range,dims)))
+    id_of = {g:i for i,g in enumerate(G)}
+    def op(i,j,sign=1):
+        if i==144:
+            return 144
+        return id_of[tuple((a+sign*b)%n for a,b,n in zip(G[i],G[j],dims))]
+    def psi(i):
+        if i==144:
+            return 144
+        a,b,c,d = G[i]
+        return id_of[-b%4,(a-b)%4,c,(d+c)%3]
+    need(all(psi(psi(psi(i)))==i for i in range(145)) and psi(9)!=9, 'order 3')
+    seed = [[144,1,2]+data['fix_inf_elems']]+data['fixed_blocks']
+    need(all(set(map(psi,b))==set(b) for b in seed), 'fixed blocks')
+    for b in data['moving_blocks']:
+        for _ in range(3):
+            seed.append(b)
+            b = list(map(psi,b))
+    need(all(type(x) is int for b in seed for x in b) and
+         sorted(sum(seed,[]))==list(range(1,145)), 'starter partition')
+    U = {id_of[a,b,0,d] for a in (0,2) for b in (0,2) for d in range(3)}
+    delta = Counter(op(i,j,-1) for b in seed for i,j in permutations(b,2) if max(i,j)<144)
+    need(delta=={i:10 if i in U else 11 for i in range(1,144)}, 'starter differences')
+    print('starter 145: 11 differences x10, 132 x11, infinity degree 11')
+    rows = [[[op(i,j) for i in b] for b in seed] for j in range(144)]
+    cosets = {}
+    for i in range(144):
+        cosets.setdefault(min(op(u,i) for u in U),[]).append(i)
+    need(len(cosets)==12, 'cosets')
+    rows.append(list(cosets.values()))
     return rows
 
 def controls(rows):
@@ -274,6 +309,14 @@ CYCLIC = {133: (46,
  217: (9,
        [(3, [31, 93, 45, 38, 143, 87, 59, 15, 85, 120, 29, 92]),
         (15, [161, 52, 24, 126, 118, 16, 193, 123, 148, 32, 83, 138])]),
+ 817: (724,
+       [(3, [57, 109, 133, 195, 247, 304, 453, 496, 570, 625, 627, 668]),
+        (1, [19, 38, 114, 228, 380, 399, 475, 551, 608, 646, 684, 760]),
+        (1, [76, 171, 209, 266, 285, 361, 437, 456, 532, 589, 741, 779]),
+        (18, [123, 144, 154, 176, 211, 241, 321, 354, 379, 517, 597, 761]),
+        (18, [18, 73, 216, 284, 297, 404, 528, 559, 618, 725, 788, 807]),
+        (18, [63, 170, 220, 279, 389, 534, 544, 568, 624, 637, 711, 780]),
+        (9, [127, 255, 308, 432, 518, 520, 548, 557, 563, 566, 763, 771])]),
  1057: (226,
         [(3, [18, 95, 144, 151, 158, 207, 284, 564, 599, 760, 795, 906]),
          (30, [56, 177, 345, 471, 504, 598, 671, 693, 722, 997, 1028, 1034]),
@@ -446,9 +489,12 @@ def cases():
     b=base()
     controls(b)
     c=list(cyclic(133))
+    d=base145()
     yield 85,b,0
+    yield 145,d,0
     yield 133,c,0
     yield 217,cyclic(217),0
+    yield 817,cyclic(817),0
     yield 1057,cyclic(1057),0
     for q in 19,29,89:
         yield 36*q+1,mixed36(q),0
@@ -458,7 +504,7 @@ def cases():
         yield 13*len(small),product13(small),0
     for m in 16,17:
         yield 12*(13*m+7)+1,trunc(m,b),0
-    for small,qs in [(b,(109,121,157,277)),(c,(181,193,229))]:
+    for small,qs in [(b,(109,121,157,277)),(c,(181,193,229)),(d,(193,))]:
         for q in qs:
             yield 12*q+len(small),extend(q,small),q*(q-len(small))
 
@@ -467,6 +513,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==21,'case count')
+    need(len(done)==24,'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))
