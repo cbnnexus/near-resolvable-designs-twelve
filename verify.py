@@ -1,4 +1,4 @@
-"""Reconstruct and check thirty-four near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check thirty-six near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -182,6 +182,14 @@ def frame(q):
     return R,F
 
 def field(q):
+    if q == 25:
+        def add(x,y):
+            return (x+y)%5+5*((x//5+y//5)%5)
+        def mul(x,y):
+            b,a = divmod(x,5)
+            d,c = divmod(y,5)
+            return (a*c+2*b*d)%5+5*((a*d+b*c)%5)
+        return add,mul
     if q == 121:
         def add(x,y):
             return (x+y)%11+11*((x//11+y//11)%11)
@@ -871,6 +879,86 @@ def affine32():
     rounds[384] = [[12*z+3*r+s for r in range(4) for s in range(3)] for z in range(31)]+[inf_hole]
     return rounds
 
+ROWS865 = (
+    ("S", ((2,0,2),(14,0,1),(4,1,8),(3,2,13),(7,1,4),(5,1,10),(5,0,3),(10,0,11),(15,0,7),(4,0,12),(14,0,6))),
+    ("S", ((11,2,9),(5,1,8),(15,2,15),(6,2,4),(5,0,13),(10,1,6),(6,0,3),(3,1,10),(8,1,12),(0,2,5),(7,1,11))),
+    ("S", ((10,1,4),(4,1,16),(10,1,15),(12,2,9),(15,0,13),(7,2,12),(14,1,6),(14,0,10),(8,1,11),(15,0,3),(0,0,14))),
+    ("S", ((0,1,9),(3,0,4),(14,2,8),(15,0,16),(5,2,15),(11,2,2),(1,2,14),(2,2,10),(5,2,11),(11,1,7),(15,0,12))),
+    ("S", ((6,2,1),(14,1,13),(4,2,9),(8,2,2),(1,1,4),(8,0,8),(7,2,3),(1,2,7),(5,1,11),(11,2,12),(7,1,10))),
+    ("S", ((15,1,8),(0,0,13),(2,0,1),(1,0,16),(6,1,15),(1,1,9),(4,1,11),(13,2,12),(4,2,3),(8,0,10),(13,0,14))),
+    ("F", ((11,1,13),(5,2,8),(12,2,4),(4,1,15),(5,0,16),(15,0,2),(14,1,10),(9,0,5),(14,2,11),(5,1,14),(9,0,3),(7,0,7))),
+    ("F", ((14,0,9),(12,0,15),(9,1,8),(5,2,16),(1,0,13),(15,1,4),(7,2,6),(0,0,12),(13,1,14),(4,2,10),(0,1,11),(12,2,3))),
+    ("H", ((5,2,13),(0,0,9),(2,2,1),(10,2,3),(10,2,10),(2,1,11))),
+    ("Q", ((2,0,15),(5,0,11),(0,1,9),(1,1,12),(0,2,13),(1,2,3))),
+)
+
+ROWS1585 = (
+    ("S", ((7,0,16),(4,0,20),(5,0,42),(1,2,43),(4,1,18),(5,0,33),(1,0,32),(7,0,4),(6,1,6),(0,0,7),(3,0,45))),
+    ("S", ((5,2,13),(0,0,17),(6,2,53),(2,2,42),(5,2,3),(1,1,33),(2,2,46),(3,1,7),(5,1,23),(0,0,34),(2,0,49))),
+    ("S", ((6,1,52),(6,0,2),(3,0,14),(2,0,11),(0,1,58),(6,2,18),(1,2,47),(0,1,31),(2,2,15),(3,2,46),(4,2,35))),
+    ("S", ((4,2,12),(2,1,2),(3,0,23),(0,1,15),(6,0,34),(1,1,5),(7,1,30),(3,0,55),(4,2,1),(4,2,40),(7,2,31))),
+    ("F", ((7,2,38),(5,1,60))),
+    ("F", ((2,1,24),(7,1,4))),
+    ("Q", ((2,2,2),(7,0,44))),
+    ("Q", ((4,1,56),(1,2,14))),
+)
+
+def two_maps(v):
+    # S rows acquire one point in the extra hole. Q rows supply that hole's rounds.
+    small = v == 865
+    need(v in (865,1585),'two-map order')
+    q,h,w,m,seeds = (17,48,48,8,ROWS865) if small else (61,24,120,30,ROWS1585)
+    n = h*q
+    def image(x,j,second):
+        a,b,y = x
+        if small:
+            return (a+j*(2 if second else 4))%16,b,y*pow(9,j,17)%17
+        if j%2:
+            a = (0,2,1,3,4,6,5,7)[a] ^ (4 if second else 0)
+        return a,(b+j)%3,y*pow(4,j,61)%61
+    def combine(x,t,sign=1):
+        a,b,y = x
+        r,s,z = t
+        u = (a+sign*r)%16 if small else a^r
+        return h*((y+sign*z)%q)+3*u+(b+sign*s)%3
+    P = []
+    Q = [[] for _ in range(w//h)]
+    for kind,row in seeds:
+        period = m if kind=='S' else m*len(row)//12
+        for j in range(period):
+            B = [image(x,i,kind=='Q') for i in range(j,m,period) for x in row]
+            if kind=='Q':
+                Q[0 if small else j].append(B)
+            else:
+                P.append((B,n+len(P) if kind=='S' else None))
+    need(sorted([combine(x,(0,0,0)) for B,_ in P for x in B]+
+                [i for _,i in P if i is not None])==list(range(h,v-1)),'P')
+    for batch in Q:
+        need(sorted(3*a+b for B in batch for a,b,y in B)==list(range(h)),'Q')
+    diff = Counter(combine(x,t,-1) for B in [B for B,_ in P]+sum(Q,[])
+                   for x,t in permutations(B,2))
+    need(diff=={d:11 for d in range(h,n)},'two-map differences')
+    rounds = [[] for _ in range(v)]
+    for t in product(range(h//3),range(3),range(q)):
+        i = combine((0,0,0),t)
+        rounds[i] = [[combine(x,t) for x in B]+([] if e is None else [e]) for B,e in P]
+        for c,batch in enumerate(Q):
+            rounds[n+h*c+i%h].extend([combine(x,t) for x in B] for B in batch)
+    for z in range(q+1):
+        size = w if z==q else h
+        labels = list(range(h*z,h*z+size))
+        if small:
+            # field(49) encodes real part first in the low digit. Swap digits here.
+            labels.append(v-1)
+            labels = [labels[7*(u%7)+u//7] for u in range(49)]
+        else:
+            labels.insert(0,v-1)
+        add,_ = field(size+1)
+        base_blocks = cyclo(size+1)
+        for s,bye in enumerate(labels):
+            rounds[bye].extend([labels[add(u,s)] for u in B] for B in base_blocks)
+    return rounds
+
 def cases():
     b=base()
     controls(b)
@@ -886,6 +974,8 @@ def cases():
     yield 253,shear_frame(253),0
     yield 265,shear_frame(265),0
     yield 385,affine32(),0
+    for v in (865,1585):
+        yield v,two_maps(v),0
     for q in 19,29,89:
         yield 36*q+1,mixed36(q),0
     for v in 1141,3241,6289:
@@ -908,6 +998,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==34,'case count')
+    need(done==set(PRINTED)-{90},'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))

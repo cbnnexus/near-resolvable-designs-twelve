@@ -1,8 +1,8 @@
-# Thirty-four near-resolvable designs with block size twelve
+# Thirty-six near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-four of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-five schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-six of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-seven schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the remaining entry.
 
 ## Reproduction
 
@@ -20,6 +20,8 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |21|253|31,878|5,313|5,313|Frame 12^21 via order-3 shear, XOR on a|
 |22|265|34,980|5,830|5,830|Frame 12^22 via order-3 shear + fixed hole, mod 4 on a|
 |32|385|73,920|12,320|12,320|Frame 12^32 with one fixed hole, order-3 map on Z_31|
+|72|865|373,680|62,280|62,280|Frame 48^18, fill GF(49)|
+|132|1585|1,255,320|209,220|209,220|Frame 24^61 120^1, fill GF(25) and GF(121)|
 |57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
 |87|1045|545,490|90,915|90,915|Mixed classes on 36 labels, q = 29|
 |267|3205|5,134,410|855,735|855,735|Mixed classes on 36 labels, q = 89|
@@ -64,6 +66,19 @@ For 253, 265 and 385 the schedule comes from a (12, 11)-frame of type 12^21, 12^
 * **v = 385 (t = 32, frame 12^32):** Finite points are (a, b, y) in (Z_2 × Z_2) × Z_3 × Z_31 (XOR on a), numbered 12y + 3a + b, with 31 finite holes plus an extra hole I(i, j) = 372 + 3i + j (0 ≤ i < 4, 0 ≤ j < 3). The order-three permutation T(a, b, y) = (a, b + 1, 5y) acts on `SEEDS385`: the first four rows of 11 give three blocks each under T^j with I(i, j) adjoined; the next six rows of 12 give three blocks each; row 10 (length 4) gives one T-invariant block in P; and row 11 (length 4) gives one T-invariant block Q. P partitions 12 through 383, Q meets each (a, b) once, and the 3,960 finite ordered differences in P and Q cover 12 through 371 eleven times and 0 through 11 zero times. For finite bye 12z + 3r + s translate P by (r, s, z) (fixing I); for bye 372 + 3r + s take the 31 translates Q + (r, s, z).
 
 The procedures `shear_frame` and `affine32` verify each starter partition, Q projection and ordered difference histogram before developing the rounds, and full enumeration confirms all pair counts equal eleven and all blocks are distinct.
+
+## Two affine maps for the same differences
+
+The designs on 865 and 1585 points use two maps that differ by a translation. One makes the partial class P for the finite byes, the other makes the blocks Q for the byes in an extra hole I. The finite points (a,b,y) have label hy + 3a + b. Each y gives a hole of size h. The extra hole consists of w consecutive labels starting at hq. The last label v − 1 is reserved for the filling.
+
+* For 865 take (h,q,w) = (48,17,48) and the additive group Z₁₆ × Z₃ × Z₁₇. The P map sends (a,b,y) to (a+4,b,9y) and the Q map uses a+2 instead of a+4. Both have order m = 8.
+* For 1585 take (h,q,w) = (24,61,120) and the additive group (Z₂)³ × Z₃ × Z₆₁. Add the first coordinate by XOR. Let σ swap its two low bits. The P map sends (a,b,y) to (σ(a),b+1,4y) and the Q map toggles the high bit of σ(a) as well. Both have order m = 30.
+
+Use the rows in `ROWS865` or `ROWS1585`. Each S row gives m blocks in P by taking powers 0 through m−1 and appending successive points of I in row order. For each other row of length l set d = ml/12. For each j from 0 through d−1 unite the images at powers j, j+d, … below m into one block. Use the Q map only for Q rows. Put their blocks into Q₀ for 865 or Qⱼ for 1585. All other blocks go into P.
+
+P partitions all points outside hole 0 and the reserved point. Translate its finite coordinates by each finite point for the round resting that point. For bye hq + hc + 3r + s, translate Q_c by (r,s,z) over all z. Each Q_c covers each (a,b) once, so these rounds partition the finite points. Across the base blocks the ordered finite differences cover each triple with last coordinate nonzero eleven times and no other triple. The program checks these conditions directly. Each block receives every finite translation, giving the required finite cross-hole pair counts. Each point of I has eleven finite partners in P, each running through the whole finite group.
+
+Fill each hole together with the reserved point using all additive translates of the multiplicative cosets of the subgroup of order twelve. In a field of order p² use x + yi with i² = 2 for p = 5 and i² = −1 for p = 7, 11. For 865 index the hole in increasing order followed by the reserved point, using index 7x + y. For 1585 place the reserved point first and use x + py. The translate by u misses the label of u and joins the round for that bye. Combine all parts missing the reserved point into its round. The program checks the filling differences and counts the full schedules.
 
 ## Mixed classes on thirty-six labels
 
@@ -163,6 +178,6 @@ For 6265 = 12 · 493 + 349 the same construction runs over the integers modulo 4
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other three entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the remaining entry of Table 6 (t = 90).
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.
