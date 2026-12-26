@@ -1,4 +1,4 @@
-"""Reconstruct and check thirty-six near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check all thirty-seven near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -959,6 +959,129 @@ def two_maps(v):
             rounds[bye].extend([labels[add(u,s)] for u in B] for B in base_blocks)
     return rounds
 
+ROWS1081 = (
+    ("S", ((1,1,3),(0,0,2),(0,0,22),(1,0,14),(0,1,11),(3,2,41),(1,0,16),(3,1,26),(1,0,32),(1,1,30),(1,1,29))),
+    ("S", ((0,0,26),(3,0,25),(0,2,16),(3,0,6),(3,2,24),(2,2,27),(2,1,23),(0,0,39),(0,2,35),(0,1,2),(1,1,1))),
+    ("S", ((3,1,5),(3,2,1),(1,1,13),(3,1,36),(2,1,29),(1,2,7),(1,1,24),(3,2,9),(3,1,31),(0,1,39),(3,0,30))),
+    ("S", ((3,1,32),(2,0,1),(1,0,3),(2,2,39),(1,0,15),(3,2,16),(1,1,17),(0,0,37),(2,0,8),(1,1,11),(0,2,19))),
+    ("F_full", ((1,2,22),(0,1,33),(0,1,38),(1,0,8),(2,0,24),(2,1,16),(1,0,26),(0,1,36),(3,0,31),(3,2,5),(2,2,15),(2,2,42))),
+    ("F_half", ((3,1,18),(3,2,3),(1,2,5),(2,2,10),(0,2,12),(1,0,11))),
+    ("F_half", ((1,1,21),(2,2,2),(0,2,11),(3,0,20),(0,2,18),(0,0,5))),
+    ("F_half", ((1,2,12),(1,0,1),(1,1,28),(2,0,18),(1,2,21),(0,0,20))),
+    ("F_half", ((0,2,7),(2,2,20),(2,0,14),(3,0,10),(2,2,9),(3,1,4))),
+    ("F_third", ((1,1,7),(3,0,4),(2,2,5),(0,1,3))),
+    ("Q", ((0,0,36),(1,0,24),(2,1,23),(3,2,8))),
+)
+LAYERS1081 = (
+    "0011101010000010100101000110110010010010000100111001101000010000011101110000111100000010",
+    "0101111011101110101001001001101000101111000101111000000101000001011101100001100101100011",
+)
+
+def double43():
+    # Frame of type 24^43 48^1 over G = (Z/2)^2 x Z/3 x Z/43 with colour bit c,
+    # built by doubling a 12^43 24^1 frame with two 88-bit strings, then filled
+    # with GF(25) (x^2=2) and GF(49) (x^2=-1) coset designs using * = 1080.
+    sig = (0,2,1,3)
+    def lab(a,b,y,c):
+        return 24*y+6*a+2*b+c
+    def img(x,e,is_q):
+        a,b,y = x
+        if e%2:
+            a = sig[a]
+        if is_q:
+            b = (b+e)%3
+        return a,b,y*pow(7,e,43)%43
+    offsets = []
+    pos = 0
+    for _,row in ROWS1081:
+        offsets.append(pos)
+        pos += len(row)
+    need(pos==88 and all(len(s)==88 for s in LAYERS1081),'1081 seed length')
+    P = [[],[]]
+    Q = {(0,0):[],(0,1):[],(1,0):[],(1,1):[]}
+    for h in (0,1):
+        bits = [int(ch) for ch in LAYERS1081[h]]
+        for idx,(kind,row) in enumerate(ROWS1081):
+            off = offsets[idx]
+            is_q = kind=='Q'
+            if kind in ('S','F_full'):
+                d,shifts = 6,(0,)
+            elif kind=='F_half':
+                d,shifts = 3,(0,3)
+            else:
+                d,shifts = 2,(0,2,4)
+            for e in range(d):
+                for w in (0,1):
+                    fin = []
+                    for k,x in enumerate(row):
+                        b0 = bits[off+k]
+                        for sh in shifts:
+                            a,b,y = img(x,e+sh,is_q)
+                            c = b0^w^(h if kind=='F_half' and sh==3 else 0)
+                            fin.append((a,b,y,c))
+                    extra = None
+                    if kind=='S':
+                        r = idx if h==0 else (3,0,1,2)[idx]
+                        u = w if h==0 else w^int(idx==2)
+                        extra = 1032+12*r+2*e+u
+                    if is_q:
+                        Q[h,e].append(fin)
+                    else:
+                        P[h].append((fin,extra))
+    for h in (0,1):
+        need(len(P[h])==88,'P_h size')
+        pts = [lab(*p) for fin,_ in P[h] for p in fin]+[x for _,x in P[h] if x is not None]
+        need(sorted(pts)==list(range(24,1080)),'P_h partition')
+        for e in (0,1):
+            need(len(Q[h,e])==2,'Q_he size')
+            need(sorted(6*a+2*b+c for blk in Q[h,e] for a,b,y,c in blk)==list(range(24)),'Q_he projection')
+    delta = Counter()
+    near = Counter()
+    for h in (0,1):
+        for fin,x in P[h]:
+            need(len({y for _,_,y,_ in fin})==len(fin),'P_h distinct y')
+            for (a,b,y,c),(a2,b2,y2,c2) in permutations(fin,2):
+                delta[a^a2,(b-b2)%3,(y-y2)%43,c,c2] += 1
+            if x is not None:
+                for _,_,_,c in fin:
+                    near[x,c] += 1
+        for e in (0,1):
+            for fin in Q[h,e]:
+                need(len({y for _,_,y,_ in fin})==12,'Q_he distinct y')
+                for (a,b,y,c),(a2,b2,y2,c2) in permutations(fin,2):
+                    delta[a^a2,(b-b2)%3,(y-y2)%43,c,c2] += 1
+    need(len(delta)==2016 and all(k[2] and n==11 for k,n in delta.items()),'1081 frame differences')
+    need(len(near)==96 and set(near.values())=={11},'1081 neighbours in I')
+    rounds = [[] for _ in range(1081)]
+    for t in range(43):
+        for r in range(4):
+            for s in range(3):
+                for h in (0,1):
+                    rounds[24*t+6*r+2*s+h] = [
+                        [lab(a^r,(b+s)%3,(y+t)%43,c) for a,b,y,c in fin]+([] if x is None else [x])
+                        for fin,x in P[h]
+                    ]
+    for e in (0,1):
+        for r in range(4):
+            for s in range(3):
+                for h in (0,1):
+                    rounds[1032+24*e+6*r+2*s+h] = [
+                        [lab(a^r,(b+s)%3,(y+t)%43,c) for a,b,y,c in fin]
+                        for t in range(43) for fin in Q[h,e]
+                    ]
+    add25,_ = field(25)
+    fill25 = cyclo(25)
+    for y in range(43):
+        local = list(range(24*y,24*y+24))+[1080]
+        for s,bye in enumerate(local):
+            rounds[bye].extend([local[add25(u,s)] for u in B] for B in fill25)
+    add49,_ = field(49)
+    fill49 = cyclo(49)
+    local_I = list(range(1032,1080))+[1080]
+    for s,bye in enumerate(local_I):
+        rounds[bye].extend([local_I[add49(u,s)] for u in B] for B in fill49)
+    return rounds
+
 def cases():
     b=base()
     controls(b)
@@ -982,6 +1105,7 @@ def cases():
         yield v,half_orbit_frame(v),0
     for n in 1,2:
         yield 720*n+1,affine20(n),0
+    yield 1081,double43(),0
     for v in 1633,1717,1837:
         yield v,colours(v),0
     for small in b,c:
@@ -998,6 +1122,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(done==set(PRINTED)-{90},'case count')
+    need(done==set(PRINTED),'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))

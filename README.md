@@ -1,8 +1,8 @@
-# Thirty-six near-resolvable designs with block size twelve
+# Thirty-seven near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-six of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-seven schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the remaining entry.
+These finite constructions give near-resolvable 2-(v,12,11) designs for all 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-eight schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority.
 
 ## Reproduction
 
@@ -30,6 +30,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |524|6289|19,772,616|3,295,436|3,295,436|Half-orbit frame 48^131, fill GF(49)|
 |60|721|259,560|43,260|43,260|Frame 36^20 with one fixed hole, fill GF(37)|
 |120|1441|1,037,520|172,920|172,920|Frame 72^20, two layers of the same seeds, fill GF(73)|
+|90|1081|583,740|97,290|97,290|Frame 24^43 48^1, two layers over 12^43 24^1, fill GF(25) and GF(49)|
 |136|1633|1,332,528|222,088|222,088|Frame 96^17, eight colours, fill GF(97)|
 |143|1717|1,473,186|245,531|245,531|Frame 132^13, eleven colours, fill cyclic 133|
 |153|1837|1,686,366|281,061|281,061|Frame 108^17, nine colours, fill GF(109)|
@@ -47,7 +48,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |205|2461|3,027,030|411,865|504,505|Extension, W = 145, q = 193|
 |522|6265|19,621,980|2,560,410|3,270,330|Extension over the integers modulo 493, W = 349|
 
-The entries of Table 6 not covered here are t = 72, 90 and 132.
+All 37 entries of Table 6 are covered here.
 
 ## Eight starters
 
@@ -111,6 +112,14 @@ For n = 1 form a list P of 57 blocks. Take the nine images under D^e, 0 ≤ e < 
 For n = 2 use two layers h = 0, 1 and the two strings of 76 bits in `LAYERS20`, one per layer, indexed like the triples. In layer h every block of P and Q above is used twice, for w = 0 and 1: every point coming from triple i gets the colour (bit i of string h) + w modulo 2, whatever the power of D. The eleven from row j, exponent e and copy w receives the point (r,e,c) of I, where (r,c) = (j,w) in layer 0; in layer 1, r is entry j of (2,0,1,3) and c = w, except that c = 1 − w for j = 3. Call the results P_h and Q_h. The round missing the finite point (a,b,y,h) is P_h translated by (a,b,y), with colours and I fixed, and the round missing the point (a,b,h) of I is the union of the nineteen translates Q_h + (a,b,y). `affine20` checks that each P_h covers every coloured point with y ≠ 0 and every point of I once, that each Q_h meets every (a,b,z) once, that over both layers every difference with y ≠ 0 occurs eleven times for each ordered pair of colours and no other difference occurs, and that every point of I has eleven neighbours of each colour. The same counting as before gives eleven meetings for every pair of points in different holes.
 
 In both cases list the points of each hole in increasing order, followed by the extra point, as local labels 0 to 36n. Place on them the design formed by the cosets of the subgroup of order twelve modulo 37 or 73, translated additively. Add its round missing local label s to the round of the schedule missing that point, and unite the twenty rounds missing the extra point into the last round. The full enumeration confirms that no block repeats. The two strings were found by a search; nothing here says that every such frame can be doubled.
+
+## Forty-four holes in two layers (v = 1081)
+
+For 1081 (t = 90) the schedule comes from a (12, 11)-frame of type 24^43 48^1 built by doubling an uncoloured 12^43 24^1 frame with two binary strings. Finite points are triples (a, b, y) in G = (Z/2)² × Z/3 × Z/43 (with a in {0, 1, 2, 3} added by XOR) together with a colour bit c in {0, 1}, numbered 24y + 6a + 2b + c. Each y gives a hole of size 24, the extra hole I consists of labels 1032 through 1079, and the reserved point is 1080. Let σ swap 1 and 2 and fix 0 and 3. The two order-six permutations T(a, b, y) = (σ(a), b, 7y) and U(a, b, y) = (σ(a), b + 1, 7y) act on the eleven rows of `ROWS1081` (88 triples in total): four `S` rows of eleven, one `F_full` row of twelve, four `F_half` rows of six, one `F_third` row of four (all under T), and one `Q` row of four (under U).
+
+For each layer h in {0, 1}, `LAYERS1081[h]` gives one bit per printed triple in row order. Take d = 6 with exponent e for `S` and `F_full`; d = 3 with exponents e and e + 3 for `F_half`; and d = 2 with exponents e, e + 2 and e + 4 for `F_third` and `Q`. For each e < d and each bit w in {0, 1}, form one block by giving each image the colour (triple bit) XOR w, except on `F_half` at exponent e + 3 where the colour is XORed with h as well. On `S` row j append extra point 1032 + 12r + 2e + u, where (r, u) = (j, w) for h = 0 and (r, u) = ((3, 0, 1, 2)[j], w XOR [j = 2]) for h = 1. Put the `Q` blocks in Q_{h,e} and all others in P_h.
+
+The procedure `double43` verifies directly that each P_h has 88 twelves partitioning 24 through 1079, each Q_{h,e} has two twelves projecting bijectively onto the 24 values of (a, b, c), every block has distinct finite y coordinates, the 22,176 ordered finite differences across P_0, P_1 and the four Q_{h,e} cover every one of the 2,016 keys (x − x', c, c') with nonzero y difference exactly eleven times, and every point of I has eleven finite neighbours of each colour across P_0 and P_1. Translating finite coordinates by (r, s, t) gives P_h + (r, s, t) for finite bye 24t + 6r + 2s + h and the 43 translates Q_{h,e} + (r, s, t) over all t for extra-hole bye 1032 + 24e + 6r + 2s + h (the two labellings of I, for point attachment and for round indexing, are intentional). Fill each finite hole plus 1080 with the additive coset design of order 25 over F_5[x]/(x² − 2) and I plus 1080 with the additive coset design of order 49 over F_7[x]/(x² + 1) (indexing A + Bx as A + pB), combining all parts missing 1080 into the last round. Full enumeration confirms 1,081 rounds, 97,290 distinct blocks and all 583,740 pairs eleven times each. No general doubling theorem is claimed.
 
 ## Twelve labels with eight, nine or eleven colours
 
@@ -178,6 +187,6 @@ For 6265 = 12 · 493 + 349 the same construction runs over the integers modulo 4
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the remaining entry of Table 6 (t = 90).
+Together with Abel (2017) Lemma 7.6, these 37 finite existence certificates cover all 37 entries left open in Table 6 for ordinary near-resolvable 2-(v,12,11) designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those nine orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.
