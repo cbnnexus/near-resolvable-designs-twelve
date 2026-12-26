@@ -1,8 +1,8 @@
-# Thirty-one near-resolvable designs with block size twelve
+# Thirty-four near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-one of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-two schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-four of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-five schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
 
 ## Reproduction
 
@@ -17,6 +17,9 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |42|505|127,260|21,210|21,210|Cyclic|
 |68|817|333,336|55,556|55,556|Cyclic|
 |88|1057|558,096|93,016|93,016|Cyclic|
+|21|253|31,878|5,313|5,313|Frame 12^21 via order-3 shear, XOR on a|
+|22|265|34,980|5,830|5,830|Frame 12^22 via order-3 shear + fixed hole, mod 4 on a|
+|32|385|73,920|12,320|12,320|Frame 12^32 with one fixed hole, order-3 map on Z_31|
 |57|685|234,270|39,045|39,045|Mixed classes on 36 labels, q = 19|
 |87|1045|545,490|90,915|90,915|Mixed classes on 36 labels, q = 29|
 |267|3205|5,134,410|855,735|855,735|Mixed classes on 36 labels, q = 89|
@@ -42,7 +45,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |205|2461|3,027,030|411,865|504,505|Extension, W = 145, q = 193|
 |522|6265|19,621,980|2,560,410|3,270,330|Extension over the integers modulo 493, W = 349|
 
-The entries of Table 6 not covered here are t = 21, 22, 32, 72, 90 and 132.
+The entries of Table 6 not covered here are t = 72, 90 and 132.
 
 ## Eight starters
 
@@ -51,6 +54,16 @@ The entries of Table 6 not covered here are t = 21, 22, 32, 72, 90 and 132.
 For 85 use the group of order 84 with coordinates modulo 2, 2, 3, 7 in lexicographic order, plus point 84 at infinity. The map (a,b,c,d) ↦ (b,a+b,c,2d) fixes infinity. In `base` take one fixed block consisting of 84, 7, 14 and the nine listed entries. Take all three images of each moving seed, including itself. These seven blocks omit only zero. The finite ordered differences occur ten times for the eleven nonzero elements with last coordinate zero and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the fixed block give every finite point eleven meetings with infinity. For the round missing infinity partition by last coordinate, adding exactly the missing occurrence for each pair with equal last coordinate.
 
 For 145 use the group of order 144 with coordinates modulo 4, 4, 3, 3 in lexicographic order, plus point 144 at infinity. The map (a,b,c,d) ↦ (−b,a−b,c,d+c) has order three and fixes infinity and the points 0, 1 and 2. In `base145` take one fixed block consisting of 144, 1, 2 and the nine listed entries, the two further fixed blocks, and all three images of each of the three moving seeds, including itself. These twelve blocks omit only zero. Let U be the subgroup of order twelve whose first two coordinates are even and whose third is zero. The finite ordered differences occur ten times for the eleven nonzero elements of U and eleven times otherwise. Translate by the group, keeping infinity fixed. The eleven finite points in the first block give every finite point eleven meetings with infinity. The round missing infinity consists of the twelve cosets of U, adding exactly the missing occurrence for each pair whose difference lies in U.
+
+## Three small frames of hole size twelve
+
+For 253, 265 and 385 the schedule comes from a (12, 11)-frame of type 12^21, 12^22 or 12^32, filled with one extra point ∞ = v − 1. For each bye p < v − 1, append {∞} together with the eleven other points of p's hole; for bye ∞ take all holes. Since each hole has size 12, this covers every within-hole pair eleven times (ten other local byes and the last round) and every pair with ∞ eleven times (the eleven other byes of that hole).
+
+* **v = 253 (t = 21, frame 12^21):** Finite points are four-digit words abzr in (Z_2 × Z_2) × Z_3 × Z_3 × Z_7 (bitwise XOR on a, cyclic addition on b, z, r), numbered 12(7z + r) + 3a + b, with 21 holes indexed by (z, r). The order-three shear A(a, b, z, r) = (a, b + z, z, 2r) acts on `SEEDS253`: the first six lines of twelve give three blocks each (under I, A, A²), and the last two lines of four give one block each (the union of their three images). These twenty blocks partition 12 through 251, and their 2,640 ordered differences cover every nonzero-hole label 12 through 251 eleven times and none in 0 through 11. Translate by every finite point p for bye p.
+* **v = 265 (t = 22, frame 12^22):** Finite points are abzr in Z_4 × Z_3 × Z_3 × Z_7 (addition modulo 4 on a), numbered 12(7z + r) + 3a + b, with 21 finite holes plus an extra hole 252 through 263. Using the same order-three shear A on `SEEDS265`, lines i = 0, 1, 2, 3 (length 11) give three blocks each under A^j with point 252 + 3i + j adjoined; lines 4, 5, 6 (length 12) give three blocks each; these 21 blocks form P. Line 7 (length 4) gives one block Q as the union of its three A-images. P partitions 12 through 263, Q meets each (a, b) once, and the 2,640 finite ordered differences in P and Q cover 12 through 251 eleven times and 0 through 11 zero times. For finite bye p translate P by p (fixing 252 through 263); for bye 252 + 3a + b take the 21 translates Q + (a, b, z, r).
+* **v = 385 (t = 32, frame 12^32):** Finite points are (a, b, y) in (Z_2 × Z_2) × Z_3 × Z_31 (XOR on a), numbered 12y + 3a + b, with 31 finite holes plus an extra hole I(i, j) = 372 + 3i + j (0 ≤ i < 4, 0 ≤ j < 3). The order-three permutation T(a, b, y) = (a, b + 1, 5y) acts on `SEEDS385`: the first four rows of 11 give three blocks each under T^j with I(i, j) adjoined; the next six rows of 12 give three blocks each; row 10 (length 4) gives one T-invariant block in P; and row 11 (length 4) gives one T-invariant block Q. P partitions 12 through 383, Q meets each (a, b) once, and the 3,960 finite ordered differences in P and Q cover 12 through 371 eleven times and 0 through 11 zero times. For finite bye 12z + 3r + s translate P by (r, s, z) (fixing I); for bye 372 + 3r + s take the 31 translates Q + (r, s, z).
+
+The procedures `shear_frame` and `affine32` verify each starter partition, Q projection and ordered difference histogram before developing the rounds, and full enumeration confirms all pair counts equal eleven and all blocks are distinct.
 
 ## Mixed classes on thirty-six labels
 
@@ -150,6 +163,6 @@ For 6265 = 12 · 493 + 349 the same construction runs over the integers modulo 4
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other six entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other three entries of Table 6.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.

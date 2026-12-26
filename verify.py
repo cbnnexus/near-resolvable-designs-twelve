@@ -1,4 +1,4 @@
-"""Reconstruct and check thirty-one near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check thirty-four near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -725,6 +725,152 @@ def colours(v):
             rounds[p].extend([[local[(x+s)%(h+1)] for x in b] for b in fill])
     return rounds
 
+SEEDS253 = (
+    '2020 0223 2202 0114 0225 1026 1116 3110 3104 1106 3201 0224',
+    '2102 0010 1206 3003 1212 1024 1120 1216 0015 2014 3113 3225',
+    '3023 0213 3116 3021 1025 1112 0104 0020 3115 2122 1226 0201',
+    '2123 3111 2226 3224 1204 0214 1005 1121 0003 1001 3002 1213',
+    '2206 2214 2115 2223 2110 2013 2005 0024 1101 3203 1222 3020',
+    '0205 2121 2211 0001 2222 3126 2106 3012 3214 0215 1110 3103',
+    '0124 2216 1211 0105',
+    '2004 3024 0111 0125',
+)
+
+SEEDS265 = (
+    '1002 0105 1213 3122 2111 3015 0110 3123 3124 0001 2026',
+    '3120 3004 2012 3224 1202 1125 3213 3215 1101 2221 3014',
+    '0204 3023 1206 2022 2110 3102 0220 2113 3201 0211 0124',
+    '1112 1111 0122 1006 2003 0102 0014 1024 1013 0223 2105',
+    '0015 2016 3105 1113 1124 2120 2102 2025 0123 3006 3114 0226',
+    '3206 0121 0003 2112 0013 1114 0115 3010 3011 2205 2202 2125',
+    '1110 1022 1220 0206 3223 2215 1026 0214 1025 1105 2001 2021',
+    '0111 3013 1021 2123',
+)
+
+def shear_frame(v):
+    # Frames of type 12^21 (v=253, XOR on a) and 12^22 (v=265, mod 4 on a)
+    # via the order-3 shear A(a,b,z,r) = (a, (b+z)%3, z, 2r%7), then one extra point.
+    need(v in (253,265),'shear order')
+    extra = (v == 265)
+    raw = SEEDS265 if extra else SEEDS253
+    rows = [[tuple(map(int,w)) for w in line.split()] for line in raw]
+    def lab(p):
+        a,b,z,r = p
+        return 12*(7*z+r)+3*a+b
+    def img(p,j):
+        a,b,z,r = p
+        return a,(b+j*z)%3,z,r*pow(2,j,7)%7
+    def add_a(x,y):
+        return (x+y)%4 if extra else (x^y)
+    def sub_a(x,y):
+        return (x-y)%4 if extra else (x^y)
+    P,Q = [],[]
+    if not extra:
+        for row in rows[:6]:
+            for j in range(3):
+                P.append(([img(p,j) for p in row],None))
+        for row in rows[6:]:
+            P.append(([img(p,j) for j in range(3) for p in row],None))
+    else:
+        for i,row in enumerate(rows[:4]):
+            for j in range(3):
+                P.append(([img(p,j) for p in row],252+3*i+j))
+        for row in rows[4:7]:
+            for j in range(3):
+                P.append(([img(p,j) for p in row],None))
+        Q.append(([img(p,j) for j in range(3) for p in rows[7]],None))
+    need(sorted([lab(p) for blk,_ in P for p in blk]+[x for _,x in P if x is not None])==list(range(12,v-1)),'P partition')
+    if extra:
+        need(sorted((a,b) for blk,_ in Q for a,b,_,_ in blk)==[(a,b) for a in range(4) for b in range(3)],'Q projection')
+    delta = Counter()
+    for blk,_ in P+Q:
+        for (a,b,z,r),(c,e,u,w) in permutations(blk,2):
+            delta[lab((sub_a(a,c),(b-e)%3,(z-u)%3,(r-w)%7))] += 1
+    need(len(delta)==240 and all(12<=k<252 and n==11 for k,n in delta.items()),'frame differences')
+    rounds = [None]*v
+    for z in range(3):
+        for r in range(7):
+            hole = [12*(7*z+r)+3*a+b for a in range(4) for b in range(3)]
+            for a in range(4):
+                for b in range(3):
+                    p = 12*(7*z+r)+3*a+b
+                    rd = [[lab((add_a(c,a),(e+b)%3,(u+z)%3,(w+r)%7)) for c,e,u,w in blk]+([] if x is None else [x]) for blk,x in P]
+                    rd.append([v-1]+[q for q in hole if q!=p])
+                    rounds[p] = rd
+    if extra:
+        inf_hole = list(range(252,264))
+        qblk = Q[0][0]
+        for a in range(4):
+            for b in range(3):
+                p = 252+3*a+b
+                rd = [[lab((add_a(c,a),(e+b)%3,(u+z)%3,(w+r)%7)) for c,e,u,w in qblk] for z in range(3) for r in range(7)]
+                rd.append([v-1]+[q for q in inf_hole if q!=p])
+                rounds[p] = rd
+    rounds[v-1] = [[12*(7*z+r)+3*a+b for a in range(4) for b in range(3)] for z in range(3) for r in range(7)]+([list(range(252,264))] if extra else [])
+    return rounds
+
+SEEDS385 = (
+    # Four rows of 11 (receive I(i,j) = 372+3i+j under T^j)
+    ((3,1,25),(0,2,15),(1,2,14),(0,2,9),(3,1,28),(0,2,16),(1,0,1),(2,2,4),(1,0,23),(0,2,20),(1,0,22)),
+    ((2,2,3),(2,0,21),(2,2,9),(0,1,15),(0,0,12),(1,1,11),(0,0,2),(0,0,19),(2,0,8),(3,1,29),(3,1,27)),
+    ((3,0,17),(2,1,26),(3,0,21),(0,0,30),(1,0,9),(2,2,8),(2,1,3),(3,0,20),(1,2,2),(2,0,5),(1,1,4)),
+    ((0,1,25),(0,2,12),(2,1,16),(0,1,14),(1,1,18),(3,0,4),(0,0,8),(0,0,1),(3,1,13),(0,2,27),(2,1,11)),
+    # Six rows of 12 (pure finite blocks under T^j)
+    ((3,0,10),(0,1,19),(3,1,6),(2,2,23),(3,1,22),(3,2,25),(1,0,24),(2,0,26),(2,0,12),(2,2,17),(1,2,29),(2,0,1)),
+    ((2,0,3),(0,2,22),(3,2,5),(1,1,16),(1,2,15),(2,2,11),(2,1,10),(0,1,20),(0,1,17),(1,1,30),(1,1,26),(1,1,7)),
+    ((3,2,19),(2,0,18),(2,0,16),(0,0,23),(2,2,27),(3,1,24),(0,2,26),(0,1,6),(2,0,7),(0,0,20),(3,0,29),(3,2,28)),
+    ((1,1,23),(3,1,14),(3,0,13),(1,2,9),(3,0,8),(1,2,19),(0,0,16),(1,0,5),(2,2,26),(2,1,1),(3,2,10),(3,2,6)),
+    ((3,2,13),(3,1,4),(1,1,21),(1,2,10),(2,1,2),(2,1,20),(1,2,5),(1,2,7),(0,2,11),(3,1,16),(0,2,24),(0,0,25)),
+    ((0,2,29),(3,2,24),(1,0,11),(1,1,13),(2,0,17),(3,2,26),(1,2,21),(3,1,8),(0,0,28),(0,0,15),(3,0,22),(1,0,3)),
+    # Two rows of 4: T-fixed finite block in P, and T-fixed block Q
+    ((2,2,2),(1,2,16),(2,0,29),(1,2,30)),
+    ((0,0,8),(1,0,22),(2,0,16),(3,0,1)),
+)
+
+def affine32():
+    # Frame of type 12^32 over (Z2^2 x Z3) x Z31 plus one fixed hole I (372..383),
+    # developed under T(a,b,y) = (a, (b+1)%3, 5y%31), then filled with point 384.
+    def lab(p):
+        a,b,y = p
+        return 12*y+3*a+b
+    def img(p,j):
+        a,b,y = p
+        return a,(b+j)%3,y*pow(5,j,31)%31
+    P = []
+    for i,row in enumerate(SEEDS385[:4]):
+        for j in range(3):
+            P.append(([img(p,j) for p in row],372+3*i+j))
+    for row in SEEDS385[4:10]:
+        for j in range(3):
+            P.append(([img(p,j) for p in row],None))
+    P.append(([img(p,j) for j in range(3) for p in SEEDS385[10]],None))
+    Q = [img(p,j) for j in range(3) for p in SEEDS385[11]]
+    need(sorted([lab(p) for blk,_ in P for p in blk]+[x for _,x in P if x is not None])==list(range(12,384)),'P partition')
+    need(sorted((a,b) for a,b,_ in Q)==[(a,b) for a in range(4) for b in range(3)],'Q projection')
+    delta = Counter()
+    for blk,_ in P+[(Q,None)]:
+        for (a,b,y),(c,e,u) in permutations(blk,2):
+            delta[lab((a^c,(b-e)%3,(y-u)%31))] += 1
+    need(len(delta)==360 and all(12<=k<372 and n==11 for k,n in delta.items()),'frame differences')
+    rounds = [None]*385
+    for z in range(31):
+        hole = [12*z+3*r+s for r in range(4) for s in range(3)]
+        for r in range(4):
+            for s in range(3):
+                p = 12*z+3*r+s
+                rd = [[lab((a^r,(b+s)%3,(y+z)%31)) for a,b,y in blk]+([] if x is None else [x]) for blk,x in P]
+                rd.append([384]+[q for q in hole if q!=p])
+                rounds[p] = rd
+    inf_hole = list(range(372,384))
+    for r in range(4):
+        for s in range(3):
+            p = 372+3*r+s
+            rd = [[lab((a^r,(b+s)%3,(y+z)%31)) for a,b,y in Q] for z in range(31)]
+            rd.append([384]+[q for q in inf_hole if q!=p])
+            rounds[p] = rd
+    rounds[384] = [[12*z+3*r+s for r in range(4) for s in range(3)] for z in range(31)]+[inf_hole]
+    return rounds
+
 def cases():
     b=base()
     controls(b)
@@ -737,6 +883,9 @@ def cases():
     yield 505,cyclic(505),0
     yield 817,cyclic(817),0
     yield 1057,cyclic(1057),0
+    yield 253,shear_frame(253),0
+    yield 265,shear_frame(265),0
+    yield 385,affine32(),0
     for q in 19,29,89:
         yield 36*q+1,mixed36(q),0
     for v in 1141,3241,6289:
@@ -759,6 +908,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==31,'case count')
+    need(len(done)==34,'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))
