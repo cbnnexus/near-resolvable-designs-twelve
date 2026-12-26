@@ -1,4 +1,4 @@
-"""Reconstruct and check twenty-six near-resolvable designs. Python 3.10+."""
+"""Reconstruct and check thirty-one near-resolvable designs. Python 3.10+."""
 from collections import Counter
 from itertools import combinations, permutations, product
 from struct import Struct
@@ -210,6 +210,26 @@ def field(q):
             p3 = a1*b2 + a2*b1
             p4 = a2*b2
             return (p0+2*p3)%3 + 3*((p1+p3+2*p4)%3) + 9*((p2+p4)%3)
+    elif q == 9:
+        # F_3[X] / (X^2 + 1), c0 + 3*c1
+        def add(x,y):
+            return (x+y)%3+3*((x//3+y//3)%3)
+        def mul(x,y):
+            a,b = divmod(x,3)
+            c,d = divmod(y,3)
+            return (b*d-a*c)%3+3*((a*d+b*c)%3)
+    elif q == 8:
+        # F_2[X] / (X^3 + X + 1), bit i is the coefficient of X^i
+        def add(x,y):
+            return x^y
+        def mul(x,y):
+            z = 0
+            while y:
+                if y&1:
+                    z ^= x
+                x = (x<<1) ^ (11 if x>=4 else 0)
+                y >>= 1
+            return z
     elif q==16:
         def add(x,y):
             return x^y
@@ -522,6 +542,189 @@ def half_orbit_frame(v):
             yield [[ash[u] + ysh[w] for u, w in blk] for blk in c0_dec] + fill_y[a + 1]
     yield last
 
+SEEDS20 = (
+    ((1,5,5),(0,7,17),(1,3,15),(3,6,14),(3,7,13),(2,3,6),(1,3,18),(0,0,7),(1,1,1),(1,5,11),(0,1,10)),
+    ((1,0,6),(2,7,5),(0,2,15),(1,6,16),(0,7,18),(3,8,11),(3,1,10),(0,1,14),(3,8,2),(2,0,12),(0,6,4)),
+    ((3,8,16),(1,3,2),(2,2,1),(0,2,14),(2,2,10),(0,7,11),(0,3,12),(1,4,4),(0,2,5),(2,1,6),(3,7,9)),
+    ((0,0,4),(2,3,10),(3,7,2),(3,7,8),(1,6,15),(0,6,3),(1,4,12),(3,3,6),(3,4,18),(2,8,13),(0,7,14)),
+    ((2,1,7),(2,6,10),(1,8,4),(2,5,5),(1,1,17),(0,2,9),(3,6,6),(0,1,11),(1,3,8),(1,8,18),(3,1,1),(3,0,16)),
+    ((3,3,13),(1,0,18),(2,2,3),(3,4,2),(2,6,15),(3,5,4),(3,7,6),(2,6,12),(0,6,11),(0,4,14),(1,2,16),(1,1,8)),
+    ((2,0,2),(2,5,4),(2,3,16),(2,0,1)),
+    ((0,4,16),(1,4,6),(2,2,14),(3,4,18)),
+)
+LAYERS20 = ('0111110100000011101100010010100010000011011100001001111101100110000100110000',
+            '0111111001001000001111011010110100011010101001111101101101100111101101110111')
+
+def affine20(n):
+    # Frame with nineteen holes y and one further hole I, all of size 36n, then
+    # one extra point. n = 1 gives 721 points. n = 2 gives 1441: two layers, with
+    # a colour bit on every point.
+    need(n in (1,2),'layers')
+    v = 720*n+1
+    def image(p,e):
+        a,b,y = p
+        return a,(b+e)%9,y*pow(4,e,19)%19
+    P,Q = [],[]
+    index = 0
+    for j,row in enumerate(SEEDS20):
+        pts = list(enumerate(row,index))
+        index += len(row)
+        if j<6:
+            P.extend((j if j<4 else None,e,[(i,image(p,e)) for i,p in pts]) for e in range(9))
+        else:
+            (P if j==6 else Q).extend(
+                (None,e,[(i,image(p,e+3*k)) for k in range(3) for i,p in pts]) for e in range(3))
+    need(index==76 and len(P)==57 and len(Q)==3,'seed shape')
+    bits = LAYERS20 if n==2 else ('0'*76,)
+    def lab(a,b,y,z):
+        return n*(36*y+9*a+b)+z
+    rounds = [None]*(v-1)+[[]]
+    delta = Counter()
+    near = Counter()
+    for h in range(n):
+        Ph,Qh = [],[]
+        for w in range(n):
+            for j,e,pts in P:
+                extra = None
+                if j is not None:
+                    r,c = (j,w) if h==0 else ((2,0,1,3)[j],w^int(j==3))
+                    extra = 684*n+n*(9*r+e)+c
+                Ph.append(([(a,b,y,int(bits[h][i])^w) for i,(a,b,y) in pts],extra))
+            for j,e,pts in Q:
+                Qh.append(([(a,b,y,int(bits[h][i])^w) for i,(a,b,y) in pts],None))
+        need(sorted(p for b,_ in Ph for p in b)==[(a,b,y,z) for a in range(4) for b in range(9)
+             for y in range(1,19) for z in range(n)],'P partition')
+        need(sorted(x for _,x in Ph if x is not None)==list(range(684*n,720*n)),'I points')
+        need(sorted((a,b,z) for blk,_ in Qh for a,b,y,z in blk)==
+             [(a,b,z) for a in range(4) for b in range(9) for z in range(n)],'Q projection')
+        for blk,x in Ph+Qh:
+            need(len(blk)==(12 if x is None else 11),'seed block')
+            for (a,b,y,z),(c,e,u,t) in permutations(blk,2):
+                delta[(a-c)%4,(b-e)%9,(y-u)%19,z,t] += 1
+            if x is not None:
+                for p in blk:
+                    near[x,p[3]] += 1
+        for a,b,y in product(range(4),range(9),range(19)):
+            rounds[lab(a,b,y,h)] = [[lab((a+c)%4,(b+e)%9,(y+u)%19,z) for c,e,u,z in blk]
+                                    +([] if x is None else [x]) for blk,x in Ph]
+        for a,b in product(range(4),range(9)):
+            rounds[684*n+n*(9*a+b)+h] = [[lab((a+c)%4,(b+e)%9,(y+u)%19,z) for c,e,u,z in blk]
+                                         for y in range(19) for blk,_ in Qh]
+    need(len(delta)==648*n*n and all(k[2] and c==11 for k,c in delta.items()),'frame differences')
+    need(len(near)==36*n*n and set(near.values())=={11},'neighbours in I')
+    fill = cyclo(36*n+1)
+    for hole in range(20):
+        local = list(range(36*n*hole,36*n*(hole+1)))+[v-1]
+        for s,p in enumerate(local):
+            rounds[p].extend([[local[(x+s)%(36*n+1)] for x in b] for b in fill])
+    return rounds
+
+NINE = ((4,5,7,8,1),(6,7,9,10,3),(1,5,8,9,0),(0,3,7,10,2),(1,2,5,9,4),(1,6,7,9,5))
+
+def colours(v):
+    # Frame with q holes of size 12n from twelve labels and n colours, then one
+    # extra point. A position of a block carries a slope and an offset, and
+    # starter number n*s+u gives it the colour slope*u+offset.
+    q,n = {1633:(17,8),1717:(13,11),1837:(17,9)}[v]
+    h = 12*n
+    add,mul = field(n)
+    neg = [next(y for y in range(n) if add(x,y)==0) for x in range(n)]
+    T = (1,2,3,5,6,9) if n==11 else tuple(range(1,9))
+    need(sorted(min(t,q-t) for t in T)==list(range(1,(q+1)//2)),'half system')
+    splits = []
+    for s in range(11):
+        A = {11} | {(s+i*i)%11 for i in range(1,6)}
+        splits.append((sorted(A),sorted(set(range(12))-A)))
+    def together(x,y):
+        J = [s for s in range(11) if (x in splits[s][0])==(y in splits[s][0])]
+        need(len(J)==5,'shared sides')
+        return J,[s for s in range(11) if s not in J]
+    def coefficients(side):
+        if n==8:
+            return dict(zip(side,range(1,7)))
+        if n==11:
+            rest = [2,3,4,5]+[1]*(11 not in side)+[6]*(0 not in side)
+            c = dict(zip([a for a in side if a not in (0,11)],rest,strict=True))
+            if 11 in side:
+                c[11] = 1
+            if 0 in side:
+                c[0] = 7
+            return c
+        c = {}
+        pairs = [(1,2),(3,6),(4,8),(5,10)]
+        for j in range(6):
+            if 2*j in side and 2*j+1 in side:
+                c[2*j],c[2*j+1] = pairs.pop(0)
+        free = [k for k in range(1,9) if k not in c.values() and 17-k not in c.values()]
+        for a in side:
+            if a not in c:
+                c[a] = free.pop(0)
+        return c
+    def rule(s,a,sgn,y):
+        # slope key and offset of label a at hole y = (-1)^sgn c_a t in split s
+        j,p = divmod(a,2)
+        if n==11:
+            if a in (0,11):
+                J,K = together(0,11)
+                m = (1,3,4,5,9)[J.index(s)] if s in J else -(0,1,3,4,5,9)[K.index(s)]
+                return 0,(1-2*sgn)*m*(1 if a==11 else 2)%11
+            return a,(s if y in T else -s)%11
+        J,K = together(2*j,2*j+1)
+        if n==8:
+            if s not in J:
+                return (j,0),sgn*(0,2,3,5,6,7)[K.index(s)]
+            r = J.index(s)
+            if r<2:
+                return (j,0),(p*(0,2)[r])^(sgn*(1,4)[r])
+            return (j,sgn),p*(3,5,7)[r-2]
+        need(sorted(NINE[j])==J,'listed splits')
+        r = NINE[j].index(s) if s in J else 5+(K.index(s)+j)%6
+        if r in (4,10):
+            return (a,sgn),0
+        C = (1,2,3,6,None,0,4,5,7,8)[r]
+        if p:
+            C = mul(C,4)
+        return (2*j,0),(C if y*pow(2**p,-1,17)%17 in T else neg[C])
+    starters = []
+    for s in range(12):
+        blocks = []
+        if s<11:
+            for side in splits[s]:
+                c = coefficients(side)
+                need(len({min(k,q-k) for k in c.values()})==6,'coefficients')
+                for t in T:
+                    blocks.append([(a,y)+rule(s,a,sgn,y) for a in side for sgn in (0,1)
+                                   for y in [(1-2*sgn)*c[a]*t%q]])
+        else:
+            for t in range(1,q):
+                blocks.append([(a,(a+1)*t%q,a%11 if n==11 else a//2,4*(a%2) if n==8 else 0)
+                               for a in range(12)])
+        for u in range(n):
+            out = []
+            for b in blocks:
+                keys = sorted({k for _,_,k,_ in b})
+                need(len(keys)<=n,'slopes')
+                slope = {k:(k if n==11 or s==11 else i) for i,k in enumerate(keys)}
+                out.append([(a,y,add(mul(slope[k],u),off)) for a,y,k,off in b])
+            starters.append(out)
+    delta = Counter()
+    for st in starters:
+        need(sorted((a,y) for b in st for a,y,_ in b)==
+             [(a,y) for a in range(12) for y in range(1,q)],'starter cover')
+        for b in st:
+            for (a,y,z),(c,u,w) in permutations(b,2):
+                delta[a,c,(y-u)%q,add(z,neg[w])] += 1
+    need(len(delta)==144*(q-1)*n and all(k[2] and c==11 for k,c in delta.items()),'frame differences')
+    rounds = [[[h*((y+p//h)%q)+n*a+add(z,c) for a,y,z in b] for b in starters[p%h] for c in range(n)]
+              for p in range(v-1)]
+    rounds.append([])
+    fill = cyclic_starter(133) if h==132 else cyclo(h+1)
+    for hole in range(q):
+        local = list(range(h*hole,h*hole+h))+[v-1]
+        for s,p in enumerate(local):
+            rounds[p].extend([[local[(x+s)%(h+1)] for x in b] for b in fill])
+    return rounds
+
 def cases():
     b=base()
     controls(b)
@@ -538,6 +741,10 @@ def cases():
         yield 36*q+1,mixed36(q),0
     for v in 1141,3241,6289:
         yield v,half_orbit_frame(v),0
+    for n in 1,2:
+        yield 720*n+1,affine20(n),0
+    for v in 1633,1717,1837:
+        yield v,colours(v),0
     for small in b,c:
         yield 13*len(small),product13(small),0
     for m in 16,17:
@@ -552,6 +759,6 @@ if __name__=='__main__':
     for v,rounds,repeated in cases():
         report(v,rounds,repeated)
         done.add((v-1)//12)
-    need(len(done)==26,'case count')
+    need(len(done)==31,'case count')
     print('Verified t =',sorted(done))
     print('Other entries in Table 6 =',sorted(set(PRINTED)-done))

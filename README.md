@@ -1,8 +1,8 @@
-# Twenty-six near-resolvable designs with block size twelve
+# Thirty-one near-resolvable designs with block size twelve
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
-These finite constructions give near-resolvable 2-(v,12,11) designs for twenty-six of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first seventeen schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
+These finite constructions give near-resolvable 2-(v,12,11) designs for thirty-one of the 37 entries of [R. J. R. Abel, Australasian Journal of Combinatorics 67 (2017), Lemma 7.6 and Table 6, pp. 39–40](https://ajc.maths.uq.edu.au/pdf/67/ajc_v67_p025.pdf), the values t for which that paper leaves the existence of a design on v = 12t + 1 points open. Each of v rounds partitions all but one of the v points into blocks of twelve. Each point is absent once, and every unordered pair occurs eleven times. The first twenty-two schedules below are simple. For the others we count block occurrences with multiplicity, as in the rows with 12m = 12 in Abel's Table 5, which use eleven copies of the whole set for the resolvable ingredient. We impose no team conditions. The list is the one printed in 2017. We make no claim of priority or of nonexistence for the other entries.
 
 ## Reproduction
 
@@ -23,6 +23,11 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |95|1141|650,370|108,395|108,395|Half-orbit frame 60^19, fill GF(61)|
 |270|3241|5,250,420|875,070|875,070|Half-orbit frame 120^27, fill GF(121)|
 |524|6289|19,772,616|3,295,436|3,295,436|Half-orbit frame 48^131, fill GF(49)|
+|60|721|259,560|43,260|43,260|Frame 36^20 with one fixed hole, fill GF(37)|
+|120|1441|1,037,520|172,920|172,920|Frame 72^20, two layers of the same seeds, fill GF(73)|
+|136|1633|1,332,528|222,088|222,088|Frame 96^17, eight colours, fill GF(97)|
+|143|1717|1,473,186|245,531|245,531|Frame 132^13, eleven colours, fill cyclic 133|
+|153|1837|1,686,366|281,061|281,061|Frame 108^17, nine colours, fill GF(109)|
 |92|1105|609,960|101,660|101,660|85 × 13|
 |144|1729|1,493,856|248,976|248,976|133 × 13|
 |215|2581|3,329,490|554,915|554,915|Truncation, m = 16|
@@ -37,7 +42,7 @@ Run `python -I -S verify.py` with Python 3.10 or later. The script contains all 
 |205|2461|3,027,030|411,865|504,505|Extension, W = 145, q = 193|
 |522|6265|19,621,980|2,560,410|3,270,330|Extension over the integers modulo 493, W = 349|
 
-The entries of Table 6 not covered here are t = 21, 22, 32, 60, 72, 90, 120, 132, 136, 143 and 153.
+The entries of Table 6 not covered here are t = 21, 22, 32, 72, 90 and 132.
 
 ## Eight starters
 
@@ -68,6 +73,49 @@ For 1141, 3241 and 6289 the schedule comes from a (12, 11)-frame of type h^q on 
 * **v = 6289 (t = 524, frame 48^131):** H = Z_4 × Z_4 × Z_3, F = GF(131), β(x_1, x_2, w) = (−x_2, −x_1, w), four half sets and two full blocks; filled with the GF(49) design (F_7[i]/(i^2 + 1)).
 
 In each case β is an order-2 automorphism of H, z is a primitive element of F, ψ(a, y) = (β(a), z·y) has order q − 1, and τ = ψ^((q−1)/2) acts as (a, y) ↦ (β(a), −y). Each half set P of 6 points yields the τ-invariant block P ∪ τ(P) and its (q − 1)/2 images under ψ; each full block of 12 points yields its q − 1 images under ψ. Together they form a partial class C_0 of h(q − 1)/12 blocks. The procedure `half_orbit_frame` verifies that C_0 partitions G \ (H × {0}) and that its ordered differences cover every (d, δ) with δ ≠ 0 exactly eleven times and none with δ = 0. Its hq translates C_0 + g therefore form a (12, 11)-frame of type h^q. Adjoin one extra point ∞ = hq and fill each hole H × {y} ∪ {∞} with the additive coset design on GF(h + 1), combining the rounds missing ∞ into the last round. Full enumeration confirms all pair counts equal eleven and all blocks are distinct.
+
+## Twenty holes, in one or two layers
+
+For 721 and 1441 the schedule comes from a (12, 11)-frame with twenty holes of size 36n, where n = 1 or 2: nineteen holes indexed by y modulo 19 and one further hole I. A finite point is (a,b,y,z) with a modulo 4, b modulo 9, y modulo 19 and a colour bit z < n, numbered n(36y + 9a + b) + z. The points of I are (r,e,c) with r < 4, e < 9 and c < n, numbered 684n + n(9r + e) + c, and the extra point is 720n. The map D(a,b,y) = (a, b+1, 4y) has order nine. `SEEDS20` lists 76 triples (a,b,y) in eight rows: four of eleven, two of twelve and two of four.
+
+For n = 1 form a list P of 57 blocks. Take the nine images under D^e, 0 ≤ e < 9, of each of the first six rows, and give the image under D^e of row j < 4 the point (j,e) of I as its twelfth point. From the seventh row take three blocks, for i = 0, 1, 2: the union of its images under D^i, D^(i+3) and D^(i+6). The eighth row gives three blocks Q by the same rule. The procedure `affine20` checks that the finite points of P are exactly the 648 points with y ≠ 0, that Q meets each (a,b) once, and that the ordered differences of two finite points in a block of P or Q cover every (a,b,y) with y ≠ 0 exactly eleven times and nothing else. The round missing a finite point g is P translated by g, with I fixed. The round missing the point (a,b) of I is the union of the nineteen translates Q + (a,b,y). So each element of the group translates every block of P and of Q exactly once, and two finite points in different holes meet once per occurrence of their difference, eleven times. A point of I has eleven finite neighbours in P, so it meets every finite point eleven times.
+
+For n = 2 use two layers h = 0, 1 and the two strings of 76 bits in `LAYERS20`, one per layer, indexed like the triples. In layer h every block of P and Q above is used twice, for w = 0 and 1: every point coming from triple i gets the colour (bit i of string h) + w modulo 2, whatever the power of D. The eleven from row j, exponent e and copy w receives the point (r,e,c) of I, where (r,c) = (j,w) in layer 0; in layer 1, r is entry j of (2,0,1,3) and c = w, except that c = 1 − w for j = 3. Call the results P_h and Q_h. The round missing the finite point (a,b,y,h) is P_h translated by (a,b,y), with colours and I fixed, and the round missing the point (a,b,h) of I is the union of the nineteen translates Q_h + (a,b,y). `affine20` checks that each P_h covers every coloured point with y ≠ 0 and every point of I once, that each Q_h meets every (a,b,z) once, that over both layers every difference with y ≠ 0 occurs eleven times for each ordered pair of colours and no other difference occurs, and that every point of I has eleven neighbours of each colour. The same counting as before gives eleven meetings for every pair of points in different holes.
+
+In both cases list the points of each hole in increasing order, followed by the extra point, as local labels 0 to 36n. Place on them the design formed by the cosets of the subgroup of order twelve modulo 37 or 73, translated additively. Add its round missing local label s to the round of the schedule missing that point, and unite the twenty rounds missing the extra point into the last round. The full enumeration confirms that no block repeats. The two strings were found by a search; nothing here says that every such frame can be doubled.
+
+## Twelve labels with eight, nine or eleven colours
+
+For 1633, 1717 and 1837 the schedule comes from a (12, 11)-frame of type 96^17, 132^13 or 108^17. A point is (a,y,z) with a label a < 12, a hole y modulo q and a colour z in the field F of order n, numbered 12n·y + n·a + z. The extra point is 12nq.
+
+| v | q | n | F |
+|---:|---:|---:|---|
+| 1633 | 17 | 8 | F_2[X]/(X^3 + X + 1), bit i the coefficient of X^i |
+| 1717 | 13 | 11 | integers modulo 11 |
+| 1837 | 17 | 9 | F_3[X]/(X^2 + 1), c_0 + c_1 X numbered c_0 + 3c_1 |
+
+Without the colours this is a frame of type 12^q built like the one in the section on truncated transversal designs below, with other coefficients. For s = 0, …, 10 split the labels into the side holding 11 and s + {1, 3, 4, 5, 9} modulo 11, and its complement. Each side gets nonzero coefficients c_a, distinct up to sign modulo q. Let T be 1, …, 8 for q = 17 and (1, 2, 3, 5, 6, 9) for q = 13, one representative of each pair ±t. For each t in T a side gives one block with the two positions (a, c_a t) and (a, −c_a t) for each of its labels. A twelfth class, s = 11, has one block for each nonzero t, with the positions (a, (a+1)t). Each of the twelve classes meets every (a,y) with y ≠ 0 once.
+
+Every position also carries a slope and an offset in F. For each s and each u in F, starter number ns + u gives every position of class s the colour slope · u + offset. The round missing the point (a,y,z) takes the blocks of starter number na + z, moves their holes by y, and uses each block n times, once for each element of F added to all its colours. The procedure `colours` checks that every starter meets each (a,y) with y ≠ 0 once, and counts the ordered pairs of positions in a block, over all 12n starters, by first label, second label, difference of holes and difference of colours: each of the 18,432, 19,008 and 20,736 keys with a nonzero difference of holes occurs eleven times, and no pair lies in one hole. Two points in different holes then meet once per occurrence, by the one shift of holes and of colours that fits. When two positions have different slopes their colour difference takes every value once as u runs through F. Positions with equal slopes are balanced by the offsets below, which is why fewer than twelve slopes suffice.
+
+In the rules, p = a mod 2, the labels 2j and 2j+1 form pair j, and d = 0 for the position (a, c_a t) and 1 for (a, −c_a t). For two labels, their five joint splits are those s < 11 with both on one side, and the other six are their separate splits. Field elements are written by their numbers. For eight and nine colours a rule gives a key instead of a slope: in each block the distinct keys, sorted as pairs of integers, are numbered 0, 1, 2, … and that number is the slope.
+
+**Eight colours.** On each side the labels in increasing order get the coefficients 1, …, 6. For pair j take its joint splits in increasing order with ranks 0 to 4, and its separate splits in increasing order with ranks 0 to 5.
+
+* Joint rank 0: key (j,0), offset d. Joint rank 1: key (j,0), offset 2p + 4d.
+* Joint ranks 2, 3, 4: key (j,d), offset p times 3, 5, 7 respectively.
+* Separate rank r: key (j,0), offset d times 0, 2, 3, 5, 6, 7 respectively.
+* Class 11: slope j, offset 4p.
+
+**Eleven colours.** Label a has slope a modulo 11 in every class, so labels 0 and 11 share the slope 0. On a side, label 11 gets the coefficient 1 and label 0 the coefficient 7. The other labels of the side in increasing order get 2, 3, 4, 5, then 1 if label 11 is not on the side, then 6 if label 0 is not. For s < 11 a position of a label from 1 to 10 has offset s if its hole lies in T and −s otherwise. For labels 11 and 0, give their joint splits 2, 6, 7, 8, 10 the values m = 1, 3, 4, 5, 9 and their separate splits 0, 1, 3, 4, 5, 9 the values m = 0, −1, −3, −4, −5, −9. The offset is m for label 11 and 2m for label 0 at the position with d = 0, and the negative of that at the position with d = 1. In class 11 all offsets are zero.
+
+**Nine colours.** On each side the pairs that lie on it entirely get, in order of j, the next of the coefficient pairs (1,2), (3,6), (4,8), (5,10), the even label first. The other labels of the side in increasing order get the smallest of 1, …, 8 not used so far, where 10 counts as 7. For pair j take its joint splits in the order of row j of `NINE`, with r = 0, …, 4. Its separate split of rank k in increasing order has r = 5 + ((k + j) mod 6).
+
+* r = 4 or 10: key (a,d), offset zero.
+* Otherwise: key (2j,0). Let C be 1, 2, 3, 6 for r = 0, 1, 2, 3 and 0, 4, 5, 7, 8 for r = 5, …, 9, multiplied in F by the element 4 when p = 1. The offset is C if y/2^p modulo 17 lies in T, where y is the hole of the position, and −C otherwise.
+* Class 11: slope j, offset zero.
+
+List the points of each hole in increasing order, followed by the extra point, as local labels 0 to 12n. Place on them the coset design on 97 or 109 points, or for 133 the cyclic design of `CYCLIC`, translated additively. Add its round missing local label s to the round of the schedule missing that point, and unite the rounds missing the extra point into the last round. The full enumeration confirms that no block repeats. Only these three schedules are claimed, with no general rule for other numbers of colours.
 
 ## Product with thirteen
 
@@ -102,6 +150,6 @@ For 6265 = 12 · 493 + 349 the same construction runs over the integers modulo 4
 
 ## Scope
 
-These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other eleven entries of Table 6.
+These are finite existence certificates for ordinary near-resolvable designs. Nine of them repeat blocks, as the table shows, and nothing here says whether simple designs exist for those orders. The verification is an exhaustive Python count, with no formal proof in a proof assistant. No conclusion is drawn for the other six entries of Table 6.
 
 **Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. For every order, a session of a model family other than the one that found the schedule rebuilt it from the written description with its own program and checked it directly. This repository is a public collection of certificates without external peer review.
